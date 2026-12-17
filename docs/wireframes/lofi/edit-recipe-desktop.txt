@@ -1,0 +1,29 @@
+EDIT RECIPE - DESKTOP (blend editor panel)
+On desktop recipe fields are inline on calculator-desktop [S5]; this panel handles blend shares (FR-007).
+State shown: Sourdough OG Opt C
+
++--------------------------------------------------------------------------------+
+| Edit flour blend - Sourdough OG, Opt C                                  [x]    |
++--------------------------------------------------------------------------------+
+| Flour              Grams              Share of added flour      Share of total |
+| Bread flour        [Input: 155 ] g    [Input: 41.3 ] %          35.3 %         |
+| AP flour           [Input: 110 ] g    [Input: 29.3 ] %          25.1 %         |
+| Einkorn            [Input: 110 ] g    [Input: 29.3 ] %          25.1 %         |
+| [Button: + Add flour]                                                          |
+| ------------------------------------------------------------------------------ |
+| Total added flour  375 g              100.0 %                                  |
+| Total flour incl. starter flour (64 g)  439 g                                  |
++--------------------------------------------------------------------------------+
+| [Button: Cancel]                                          [Button: Apply]      |
++--------------------------------------------------------------------------------+
+
+VARIANT - ERROR STATE
+| AP flour           [Input: abc ] g    ! Enter a number.                        |
+| [Button: Apply] (disabled)                                                     |
+
+ANNOTATIONS
+[A1]  "Share of total" includes starter flour and is read-only (matches [S4] blend on calculator).
+[A2]  Shares rebalance to 100% when one is edited.
+
+FLOW HOOKS
+- calculator-desktop -> [Edit blend shares] -> this panel -> [Apply] -> calculator-desktop

@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baking Calculator · Hi-fi mobile UI design</title>
+<style>
+  :root, [data-theme="light"]{
+    --background:#FAF9F7; --foreground:#1C1917;
+    --card:#FFFFFF; --muted:#F3F1ED; --muted-foreground:#6B6560; --secondary-text:#57534E;
+    --primary:#1C1917; --primary-foreground:#FAFAF9; --primary-hover:#292524;
+    --brand:#B45309; --brand-hover:#92400E; --brand-soft:#FBF1E6; --brand-soft-fg:#9A4508; --brand-foreground:#FFFFFF;
+    --hairline:#E7E3DD; --border:#E7E3DD; --input:#8A837B; --ring:#B45309;
+    --destructive:#B91C1C; --destructive-bg:#FEF2F2; --success:#166534; --success-bg:#F0FDF4; --warning:#92400E; --warning-bg:#FFFBEB;
+    --key-bg:#FFFFFF; --thumb:#FFFFFF;
+    --shadow-thumb:0 1px 2px rgba(28,25,23,.10),0 0 0 .5px rgba(28,25,23,.04);
+    --shadow-md:0 6px 16px -6px rgba(28,25,23,.14);
+    --shadow-lg:0 24px 48px -16px rgba(28,25,23,.22);
+    --page:#F1EEE9;
+  }
+  [data-theme="dark"]{
+    --background:#141210; --foreground:#F5F3F0;
+    --card:#1C1917; --muted:#292524; --muted-foreground:#A8A29E; --secondary-text:#C9C3BC;
+    --primary:#F5F3F0; --primary-foreground:#1C1917; --primary-hover:#E7E5E4;
+    --brand:#E8A25A; --brand-hover:#F0B574; --brand-soft:#3A2A1C; --brand-soft-fg:#F0B574; --brand-foreground:#1C1917;
+    --hairline:#2E2A27; --border:#2E2A27; --input:#8A837B; --ring:#E8A25A;
+    --destructive:#FCA5A5; --destructive-bg:#3B1A1A; --success:#86EFAC; --success-bg:#14301F; --warning:#FCD34D; --warning-bg:#3A2E10;
+    --key-bg:#292524; --thumb:#3A3531;
+    --shadow-thumb:0 1px 2px rgba(0,0,0,.4);
+    --shadow-md:0 6px 16px -6px rgba(0,0,0,.6); --shadow-lg:0 24px 48px -16px rgba(0,0,0,.7);
+    --page:#0C0B0A;
+  }
+  *{box-sizing:border-box}
+  html{color-scheme:light}
+  html[data-theme="dark"]{color-scheme:dark}
+  body{margin:0;font-family:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--foreground);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"ss01" 1}
+  input, td, .num{font-variant-numeric:tabular-nums}
+  :focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:6px}
+  button{font-family:inherit}
+
+  /* ---------- page chrome ---------- */
+  .top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--hairline);display:flex;align-items:center;gap:16px;padding:14px 32px;flex-wrap:wrap}
+  .top h1{font-size:17px;margin:0;font-weight:600;letter-spacing:-.01em}
+  .top .sub{color:var(--secondary-text);font-size:13px}
+  .top .spacer{flex:1}
+  .top nav{display:flex;gap:2px;flex-wrap:wrap}
+  .top nav a{font-size:13px;color:var(--secondary-text);text-decoration:none;padding:6px 10px;border-radius:8px}
+  .top nav a:hover{background:var(--muted);color:var(--foreground)}
+  .theme-toggle{display:inline-flex;background:var(--muted);border-radius:9999px;padding:3px;gap:2px}
+  .theme-toggle button{font-size:13px;border:0;background:transparent;color:var(--secondary-text);padding:6px 12px;border-radius:9999px;cursor:pointer;min-height:36px}
+  .theme-toggle button[aria-pressed="true"]{background:var(--thumb);color:var(--foreground);font-weight:600;box-shadow:var(--shadow-thumb)}
+  main{padding:28px 32px 72px;max-width:1640px;margin:0 auto}
+  section.block{margin-bottom:56px}
+  section.block > h2{font-size:22px;margin:0 0 4px;letter-spacing:-.015em;font-weight:600}
+  section.block > p.lead{margin:0 0 18px;color:var(--secondary-text);font-size:14px;max-width:900px}
+  .panel{background:var(--background);border:1px solid var(--hairline);border-radius:20px;padding:28px}
+  .grid{display:grid;gap:28px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+  .sub-title,.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--secondary-text);font-weight:600;margin:0 0 12px}
+  .state-label{font-size:12px;color:var(--muted-foreground);margin-top:8px}
+  .rowflex{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+  /* swatches */
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .sw{border:1px solid var(--hairline);border-radius:14px;overflow:hidden;background:var(--card)}
+  .sw .c{height:56px}
+  .sw .m{padding:8px 10px;font-size:12px}
+  .sw .m b{display:block;font-size:13px}
+  .sw .m span{color:var(--secondary-text)}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:9999px;font-size:15px;font-weight:550;border:1px solid transparent;cursor:pointer;background:transparent;color:var(--foreground);transition:background .15s,border-color .15s,transform .08s}
+  .btn:active{transform:scale(.975)}
+  .btn.primary{background:var(--primary);color:var(--primary-foreground)}
+  .btn.primary:hover{background:var(--primary-hover)}
+  .btn.accent{background:var(--brand);color:var(--brand-foreground)}
+  .btn.accent:hover{background:var(--brand-hover)}
+  .btn.secondary{background:var(--muted);color:var(--foreground)}
+  .btn.secondary:hover{background:var(--hairline)}
+  .btn.outline{border-color:var(--input);background:transparent}
+  .btn.outline:hover{background:var(--muted)}
+  .btn.ghost:hover{background:var(--muted)}
+  .btn.danger{border-color:var(--destructive);color:var(--destructive)}
+  .btn.danger:hover{background:var(--destructive-bg)}
+  .btn.hover-demo.primary{background:var(--primary-hover)}
+  .btn.hover-demo.accent{background:var(--brand-hover)}
+  .btn.hover-demo.outline,.btn.hover-demo.secondary,.btn.hover-demo.ghost{background:var(--muted)}
+  .btn.focus-demo{outline:2px solid var(--ring);outline-offset:3px}
+  .btn:disabled,.btn.disabled{opacity:.4;cursor:not-allowed}
+  .btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+  .btn.block{width:100%}
+  .btn.success{background:var(--success-bg);color:var(--success);border-color:var(--success)}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .iconbtn{width:44px;height:44px;border-radius:9999px;border:1px solid var(--hairline);background:transparent;color:var(--foreground);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .15s}
+  .iconbtn:hover{background:var(--muted)}
+  .textlink{background:none;border:0;color:var(--foreground);font-size:15px;font-weight:550;cursor:pointer;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+  .textlink.accent{color:var(--brand)}
+  .textlink .arr{transition:transform .15s}
+  .textlink:hover .arr{transform:translateX(2px)}
+
+  /* ---------- inputs: underline style ---------- */
+  .fld{display:flex;flex-direction:column;gap:6px;min-width:180px}
+  .fld label{font-size:13px;font-weight:500;color:var(--secondary-text)}
+  .inp{display:flex;align-items:center;height:44px;border:0;border-bottom:1.5px solid var(--input);border-radius:0;background:transparent;padding:0 2px;gap:6px;transition:border-color .15s}
+  .inp input{border:0;outline:0;background:transparent;font:inherit;font-size:17px;color:var(--foreground);width:100%;text-align:right;min-width:0;font-variant-numeric:tabular-nums}
+  .inp input.left{text-align:left}
+  .inp .unit{color:var(--secondary-text);font-size:14px}
+  .inp:hover{border-bottom-color:var(--foreground)}
+  .inp.focus,.inp:focus-within{border-bottom:2px solid var(--brand);outline:none}
+  .inp:focus-within{box-shadow:0 2px 0 0 var(--ring)}
+  .inp.disabled{opacity:.45}
+  .inp.error{border-bottom:2px solid var(--destructive)}
+  .inp.success{border-bottom-color:var(--success)}
+  .help{font-size:13px;color:var(--secondary-text)}
+  .err,.errmsg{font-size:13px;color:var(--destructive);display:flex;gap:6px;align-items:center}
+  .ok{font-size:13px;color:var(--success)}
+  .skel{background:var(--muted);border-radius:6px;height:44px;position:relative;overflow:hidden}
+  .skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:sh 1.4s infinite}
+  @keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+  @media (prefers-reduced-motion:reduce){.skel::after,.spinner{animation:none}.btn:active{transform:none}}
+
+  /* select: boxed hairline pill */
+  .select{display:flex;align-items:center;justify-content:space-between;height:46px;border:1px solid var(--input);border-radius:12px;background:transparent;padding:0 14px;min-width:220px;cursor:pointer;font-size:16px;font-weight:500}
+  .select.open{outline:2px solid var(--ring);outline-offset:2px}
+  .menu{margin-top:6px;border:1px solid var(--hairline);border-radius:14px;background:var(--card);box-shadow:var(--shadow-md);padding:6px;min-width:220px}
+  .menu .grp{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted-foreground);padding:8px 10px 2px;font-weight:600}
+  .menu .opt{padding:10px;border-radius:8px;display:flex;justify-content:space-between;font-size:15px}
+  .menu .opt.hl{background:var(--muted)}
+  .menu .opt.sel{color:var(--brand-soft-fg);font-weight:600}
+
+  /* stepper */
+  .stepper{display:inline-flex;align-items:center;gap:6px;background:var(--muted);border-radius:9999px;padding:3px}
+  .stepper .sb{width:42px;height:42px;border-radius:9999px;border:0;background:var(--thumb);color:var(--foreground);font-size:20px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:var(--shadow-thumb);transition:transform .08s}
+  .stepper .sb:active{transform:scale(.92)}
+  .stepper .inp{width:60px;border-bottom:0;height:42px}
+  .stepper .inp:focus-within{box-shadow:none;outline:2px solid var(--ring)}
+  .stepper .inp input{text-align:center;font-size:20px;font-weight:600}
+
+  /* selection */
+  .radio,.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px}
+  .radio i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--input);display:inline-block;flex:none}
+  .radio.on i{border-color:var(--brand);background:radial-gradient(circle,var(--brand) 0 5px,transparent 6px)}
+  .radio.on{font-weight:600}
+  .radio.hover i,.chk.hover .box{border-color:var(--foreground)}
+  .radio.focus i,.chk.focus .box,.switch.focus{outline:2px solid var(--ring);outline-offset:3px}
+  .radio.disabled,.chk.disabled{opacity:.4}
+  .chk .box{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--input);display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--brand-foreground);flex:none}
+  .chk.on .box{background:var(--brand);border-color:var(--brand)}
+  .check{width:22px;height:22px;border:1.5px solid var(--input);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none;color:var(--brand-foreground)}
+  .check.on{background:var(--brand);border-color:var(--brand)}
+  .switch{width:48px;height:28px;border-radius:9999px;background:var(--input);position:relative;display:inline-block;cursor:pointer;border:0;padding:0;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+  .switch[aria-checked="true"]{background:var(--brand)}
+  .switch[aria-checked="true"]::after{left:23px}
+  .switch:disabled{opacity:.4}
+
+  /* segmented: underline tabs (mode) */
+  .seg{display:inline-flex;gap:20px;border-bottom:1px solid var(--hairline);background:transparent;padding:0;border-radius:0}
+  .seg button,.seg span{font-size:15px;font-weight:500;border:0;background:transparent;color:var(--secondary-text);padding:10px 0 12px;border-radius:0;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;position:relative}
+  .seg .on,.seg [aria-selected="true"]{background:transparent;color:var(--foreground);font-weight:600;box-shadow:none}
+  .seg .on::after,.seg [aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--brand);border-radius:2px}
+
+  /* flour option: tactile pills */
+  .optseg{display:flex;gap:4px;background:var(--muted);border-radius:16px;padding:4px}
+  .optseg button,.optseg span{flex:1;min-height:54px;border:0;border-radius:12px;background:transparent;color:var(--secondary-text);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:16px;line-height:18px;font-weight:600;transition:background .15s}
+  .optseg button small,.optseg span small{font-size:11px;color:var(--secondary-text);font-weight:500;margin-top:2px;text-align:center}
+  .optseg button[aria-checked="true"],.optseg span[aria-checked="true"],.optseg span.on{background:var(--thumb);color:var(--foreground);box-shadow:var(--shadow-thumb)}
+  .optseg button[aria-checked="true"] small,.optseg span[aria-checked="true"] small,.optseg span.on small{color:var(--brand-soft-fg)}
+
+  /* ---------- typographic sections (no boxed cards) ---------- */
+  .card{border:0;border-radius:0;background:transparent;padding:18px 0 6px;border-top:1px solid var(--hairline)}
+  .stack > .card:first-child, .col > .card:first-child{border-top:0;padding-top:4px}
+  .card h3{margin:0 0 10px;font-size:11px;font-weight:600;color:var(--secondary-text);text-transform:uppercase;letter-spacing:.12em;display:flex;justify-content:space-between}
+  .panel .card, .grid > .card{border:1px solid var(--hairline);border-radius:16px;padding:18px;background:var(--card)}
+
+  .ing{display:flex;align-items:baseline;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--hairline);gap:12px}
+  .ing .name{font-size:16px;letter-spacing:-.005em}
+  .ing .name small{display:block;font-size:12px;color:var(--muted-foreground)}
+  .ing .val{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+  .ing .g{font-size:22px;font-weight:550;letter-spacing:-.015em}
+  .ing .g small, .ing .u{font-size:13px;color:var(--secondary-text);font-weight:500;margin-left:2px}
+  .ing .pct{font-size:12px;color:var(--muted-foreground);min-width:50px;text-align:right;font-variant-numeric:tabular-nums}
+  .ing.total{border-bottom:0;padding-top:14px}
+  .ing.total .g{font-size:26px;font-weight:650}
+  .chg{color:var(--brand-soft-fg);font-weight:700;margin-left:2px}
+
+  .ratio{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--hairline)}
+  .ratio:last-child{border-bottom:0}
+  .ratio .v{font-weight:550;font-size:20px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .ratio.key .v{color:var(--brand);font-size:24px;font-weight:650}
+  .ratio .cap,.cap{font-size:12px;color:var(--muted-foreground)}
+  .edit{font-size:12px;color:var(--secondary-text);border:0;border-radius:6px;padding:4px 6px;margin-left:8px;background:transparent;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--input)}
+  .blend .b{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+  .bar{height:4px;border-radius:9999px;background:var(--muted);overflow:hidden;display:flex;margin:8px 0 8px;gap:2px}
+  .bar span{display:block;height:100%;border-radius:9999px}
+
+  /* hero numerals */
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:6px 0 18px}
+  .hero .k{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--secondary-text);font-weight:600;display:block;margin-bottom:2px}
+  .hero .big{font-size:56px;line-height:1;font-weight:650;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+  .hero .big span{font-size:22px;font-weight:500;letter-spacing:0;color:var(--secondary-text);margin-left:4px}
+  .hero .side{text-align:right}
+  .hero .side .hv{font-size:28px;line-height:1.05;font-weight:600;letter-spacing:-.02em;color:var(--brand);font-variant-numeric:tabular-nums}
+  .hero .meta{font-size:12px;color:var(--muted-foreground);margin-top:4px}
+
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;font-size:11px;color:var(--secondary-text);font-weight:600;padding:8px;border-bottom:1px solid var(--hairline);text-transform:uppercase;letter-spacing:.1em}
+  td{padding:12px 8px;border-bottom:1px solid var(--hairline);font-variant-numeric:tabular-nums}
+  td.r,th.r{text-align:right}
+  td.pct{color:var(--muted-foreground);font-size:13px}
+  td.grams{font-size:19px;font-weight:550;letter-spacing:-.01em}
+  tr.hover td{background:var(--muted)}
+  tr.selected td{background:var(--brand-soft)}
+  tr.total td{border-bottom:0;font-size:18px}
+
+  /* overlays */
+  .dialog{width:100%;max-width:440px;background:var(--card);border:1px solid var(--hairline);border-radius:20px;box-shadow:var(--shadow-lg);padding:26px;display:flex;flex-direction:column;gap:12px}
+  .dialog h4{margin:0;font-size:19px;letter-spacing:-.01em}
+  .dialog p{margin:0;color:var(--secondary-text);font-size:14px}
+  .dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+  .sheet{width:100%;max-width:390px;background:var(--card);border:1px solid var(--hairline);border-radius:24px 24px 14px 14px;box-shadow:var(--shadow-lg);padding:16px 20px 20px;display:flex;flex-direction:column;gap:12px}
+  .grab{width:36px;height:5px;border-radius:3px;background:var(--input);opacity:.5;margin:0 auto}
+  .toast{display:inline-flex;align-items:center;gap:10px;border:1px solid var(--hairline);background:var(--card);border-radius:9999px;box-shadow:var(--shadow-md);padding:12px 18px;font-size:14px}
+  .toast .i{color:var(--success);font-weight:700}
+  .toast.err .i{color:var(--destructive)}
+  .banner{border-left:3px solid var(--destructive);background:var(--destructive-bg);color:var(--destructive);border-radius:8px;padding:12px 14px;font-size:14px}
+  .empty{padding:32px 16px;text-align:center;color:var(--secondary-text);border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline)}
+
+  /* device frames */
+  .frames{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+  .frame-label{font-size:11px;color:var(--secondary-text);margin:0 0 10px;text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+  .phone{width:414px;background:#0C0A09;border-radius:52px;padding:12px;box-shadow:var(--shadow-lg)}
+  .phone .scr{width:390px;height:844px;background:var(--background);border-radius:42px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .statusbar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;font-size:13px;font-weight:600;flex:none;color:var(--foreground)}
+  .phone .content{flex:1;overflow-y:auto;position:relative}
+  .browser{width:1120px;max-width:100%;background:var(--card);border:1px solid var(--hairline);border-radius:16px;box-shadow:var(--shadow-lg);overflow:hidden}
+  .browser .chrome{height:44px;background:var(--muted);display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--hairline)}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--input);display:inline-block;opacity:.5}
+  .url{flex:1;background:var(--card);border:1px solid var(--hairline);border-radius:8px;font-size:12px;color:var(--secondary-text);padding:4px 12px;margin-left:8px}
+  .browser .viewport{background:var(--background)}
+
+  .appbar,.topbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--background)}
+  .brand-lockup,.brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-.01em}
+  .logo{width:24px;height:24px;border-radius:7px;background:var(--brand);color:var(--brand-foreground);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .stack{display:flex;flex-direction:column;gap:0;padding:4px 20px 12px}
+  .pad-bottom{padding-bottom:150px}
+
+  /* pinned summary: typographic strip */
+  .summary{position:absolute;left:0;right:0;bottom:56px;background:var(--background);border-top:1px solid var(--hairline);padding:10px 20px 12px;display:flex;flex-direction:column;gap:2px;z-index:3}
+  .summary .line1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .summary .cap,.summary .caption{font-size:11px;color:var(--secondary-text);text-transform:uppercase;letter-spacing:.12em;font-weight:600}
+  .summary strong{font-size:32px;font-weight:650;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;align-items:baseline}
+  .chip{font-size:13px;background:transparent;color:var(--secondary-text);padding:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .chip b{font-weight:600;color:var(--foreground)}
+  .bottomnav{position:absolute;left:0;right:0;bottom:0;height:56px;border-top:1px solid var(--hairline);display:flex;background:var(--background);z-index:3}
+  .bottomnav span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--secondary-text);gap:4px;letter-spacing:.01em}
+  .bottomnav span.on{color:var(--foreground);font-weight:650}
+  .bottomnav i{width:4px;height:4px;border-radius:50%;background:transparent}
+  .bottomnav span.on i{background:var(--brand)}
+
+  .dnav{height:60px;display:flex;align-items:center;gap:28px;padding:0 32px;border-bottom:1px solid var(--hairline);background:var(--background)}
+  .dnav .spacer{flex:1}
+  .dnav .seg{align-self:stretch;border-bottom:0}
+  .cols{display:grid;grid-template-columns:42% 58%;gap:0;padding:8px 32px 16px}
+  .cols .col{display:flex;flex-direction:column;gap:0}
+  .cols .col + .col{border-left:1px solid var(--hairline);padding-left:32px;margin-left:32px}
+  .formrow{display:grid;grid-template-columns:1fr 140px;align-items:center;gap:12px;margin-bottom:6px;min-height:48px;border-bottom:1px solid var(--hairline)}
+  .formrow label{color:var(--foreground)}
+  .flourrow{display:grid;grid-template-columns:1fr 120px auto;align-items:center;gap:12px;margin-bottom:4px;min-height:48px;border-bottom:1px solid var(--hairline)}
+  .dfooter{display:flex;justify-content:flex-end;gap:8px;padding:8px 32px 24px;border-top:1px solid var(--hairline);margin-top:8px}
+  .divider{height:1px;background:var(--hairline);margin:8px 0}
+  .label{font-size:13px;color:var(--secondary-text)}
+  .caption{font-size:12px;color:var(--muted-foreground)}
+
+  /* mobile-ui-design page chrome */
+  .scr.app{} .icons{font-size:11px;color:var(--secondary-text)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .notes{margin-top:24px;font-size:14px;color:var(--secondary-text);max-width:1100px}
+  .overlay{position:absolute;inset:0;background:rgba(12,10,9,.45);z-index:4}
+  .panel-wrap{position:relative;min-height:720px}
+  .sidepanel{position:absolute;top:0;right:0;bottom:0;width:560px;background:var(--background);border-left:1px solid var(--hairline);box-shadow:var(--shadow-lg);padding:28px;display:flex;flex-direction:column;gap:16px}
+  .screen{display:none}.screen.active{display:block}
+  .screen h2{font-size:22px;margin:0 0 4px;letter-spacing:-.015em}.screen .desc{color:var(--secondary-text);font-size:14px;margin:0 0 20px}
+  nav.tabs{display:flex;gap:18px;flex-wrap:wrap;padding:10px 32px 0;position:sticky;top:61px;background:var(--page);z-index:5;border-bottom:1px solid var(--hairline)}
+  nav.tabs button{font:inherit;font-size:14px;font-weight:500;padding:10px 2px 12px;border:0;border-radius:0;background:transparent;color:var(--secondary-text);cursor:pointer;min-height:40px;position:relative}
+  nav.tabs button[aria-selected="true"]{color:var(--foreground);font-weight:600}
+  nav.tabs button[aria-selected="true"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--brand)}
+  .screen .card h3 .step{color:var(--muted-foreground);font-weight:600;margin-right:6px}
+  .viewport .card, .scr .card{border:0;border-top:1px solid var(--hairline);border-radius:0;background:transparent;padding:18px 0 6px}
+  .stack > .card:first-child, .col > .card:first-child, .sidepanel > .card:first-of-type{border-top:0}
+  .panel-wrap .stack > .seg + .card, .panel-wrap .stack > .card:first-of-type{border-top:0}
+
+  /* ---------- v2b editorial layer: Newsreader (NYT Cooking-inspired) + Geist ---------- */
+  :root{--serif:"Newsreader","Source Serif Pro",Georgia,"Times New Roman",serif}
+  .serif{font-family:var(--serif)}
+  /* recipe title as editorial select */
+  .select.recipe{border:0;border-radius:0;height:auto;padding:2px 0 10px;border-bottom:1px solid var(--hairline);background:transparent;font-family:var(--serif);font-size:30px;font-weight:500;letter-spacing:-.01em;line-height:1.1}
+  .select.recipe .chev{font-family:"Geist",sans-serif;font-size:14px;color:var(--secondary-text)}
+  .select.recipe.open{outline:2px solid var(--ring);outline-offset:4px}
+  .menu .opt{font-size:16px}
+  .menu .opt .serif, .serif-opt{font-family:var(--serif);font-size:18px}
+  /* phone recipe header */
+  .rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:4px 0 12px;border-bottom:1px solid var(--hairline)}
+  .rhead .k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--secondary-text);font-weight:600;margin-bottom:2px}
+  .rhead .rtitle{font-family:var(--serif);font-size:32px;line-height:1.05;font-weight:500;letter-spacing:-.01em;display:flex;align-items:baseline;gap:8px}
+  .rhead .rtitle .chev{font-family:"Geist",sans-serif;font-size:13px;color:var(--secondary-text)}
+  .rhead .save{font-size:14px;color:var(--secondary-text);background:none;border:0;padding:8px 2px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--input)}
+  /* compact controls row on phone */
+  .ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--hairline)}
+  .ctl .lab{font-size:15px}
+  .ctl .lab small{display:block;font-size:12px;color:var(--muted-foreground)}
+  .ctl .stepper .sb{width:38px;height:38px;font-size:18px}
+  .ctl .stepper .inp{height:38px;width:48px}
+  .ctl .tgt{display:flex;align-items:baseline;gap:6px}
+  .ctl .tgt .inp{width:92px;height:38px}
+  .ctl .tgt .inp input{font-size:18px;font-weight:550}
+  .flourlab{font-size:12px;color:var(--secondary-text);margin:12px 0 6px}
+  .phone .optseg button, .phone .optseg span{min-height:48px}
+  .phone .card{padding:14px 0 4px}
+  .phone .ing{padding:9px 0}
+  .phone .ing .g{font-size:21px}
+  .phone .ratio{padding:8px 0}
+  /* section headings: editorial serif small caps feel */
+  h2.pagetitle{font-family:var(--serif);font-weight:500;font-size:30px;letter-spacing:-.01em}
+  .screen h2{font-family:var(--serif);font-weight:500;font-size:26px}
+  section.block > h2{font-family:var(--serif);font-weight:500;font-size:28px}
+  .dialog h4, .sheet h4{font-family:var(--serif);font-weight:500;font-size:24px}
+  .rname{font-family:var(--serif);font-weight:500;font-size:21px;letter-spacing:-.005em}
+  td .rname, td.rname{font-size:19px}
+  /* desktop hero */
+  .dhero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:4px 0 18px;border-bottom:1px solid var(--foreground)}
+  .dhero .k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--secondary-text);font-weight:600;margin-bottom:4px}
+  .dhero .big{font-size:64px;line-height:.95;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .dhero .big span{font-size:24px;font-weight:500;letter-spacing:0;color:var(--secondary-text);margin-left:6px}
+  .dhero .side{text-align:right}
+  .dhero .hv{font-size:40px;line-height:.95;font-weight:600;letter-spacing:-.03em;color:var(--brand);font-variant-numeric:tabular-nums}
+  .dhero .meta{font-size:12px;color:var(--muted-foreground);margin-top:6px}
+  .dhero + .card{border-top:0!important}
+  /* pinned bar */
+  .summary strong, .summary strong.num{font-size:34px!important;font-weight:650;letter-spacing:-.03em}
+  .summary .chips{flex-wrap:nowrap;gap:10px}
+  .summary .chip{font-size:12px}
+  .summary .line1 .help, .summary .cap{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--secondary-text);font-weight:600}
+  /* gallery type specimen */
+  .specimen .serifbig{font-family:var(--serif);font-size:40px;line-height:1.05;font-weight:500}
+
+  /* v2c: selected thumb gets a >=3:1 accent boundary so state is not conveyed by fill alone */
+  .optseg button[aria-checked="true"], .optseg span[aria-checked="true"], .optseg span.on{box-shadow:var(--shadow-thumb), inset 0 0 0 1.5px var(--brand)}
+  .theme-toggle button[aria-pressed="true"]{box-shadow:var(--shadow-thumb), inset 0 0 0 1px var(--input)}
+  .optseg button small, .optseg span small{white-space:nowrap;font-size:10.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Baking Calculator · Hi-fi mobile UI design</h1><div class="sub">All app screens · phone 390 px + desktop browser · v2 typography-forward, minimal, Mobbin-informed</div></div>
+  <div class="spacer"></div>
+  <div class="theme-toggle" role="group" aria-label="Theme"><button type="button" data-set="light" aria-pressed="true">☀ Light</button><button type="button" data-set="dark" aria-pressed="false">☾ Dark</button></div>
+</header>
+<nav class="tabs" role="tablist" aria-label="Screens">
+  <button role="tab" aria-selected="true" data-screen="calculator">Calculator</button>
+  <button role="tab" aria-selected="false" data-screen="edit-recipe">Edit recipe</button>
+  <button role="tab" aria-selected="false" data-screen="adjust-ratios">Adjust ratios</button>
+  <button role="tab" aria-selected="false" data-screen="general-recipe">General recipe</button>
+  <button role="tab" aria-selected="false" data-screen="recipes">Recipes</button>
+  <button role="tab" aria-selected="false" data-screen="settings">Settings</button>
+  <button role="tab" aria-selected="false" data-screen="states">States</button>
+</nav>
+
+<main>
+
+<!-- ======================= CALCULATOR ======================= -->
+<section class="screen active" id="calculator">
+  <h2>Calculator (Sourdough mode)</h2>
+  <p class="desc">Mobile: Sourdough OG, Opt A, 1 loaf. Desktop: Opt B, 4 loaves, with inline recipe editing on the left.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Phone · 390 px</p>
+      <div class="phone"><div class="scr app">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ▮</span></div>
+        <div class="topbar"><div class="brand"><span class="logo">B</span>Baking Calculator</div><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+        <div class="content pad-bottom">
+          <div class="stack">
+            <div class="seg" role="tablist"><span class="on accent">Sourdough</span><span>General</span></div>
+            <div class="rhead"><div><span class="k">Recipe</span><div class="rtitle" role="button" tabindex="0" aria-haspopup="listbox" aria-label="Recipe: Sourdough OG">Sourdough OG <span class="chev" aria-hidden="true">▾</span></div></div><button class="save">Save</button></div>
+            <div class="flourlab">Flour option</div>
+              <div class="optseg" role="radiogroup" aria-label="Flour option"><span class="on" role="radio" aria-checked="true">A<small>Bread</small></span><span role="radio" aria-checked="false">B<small>Bread + einkorn</small></span><span role="radio" aria-checked="false">C<small>Bread + AP + einkorn</small></span></div>
+            
+            <div class="ctl"><span class="lab">Loaves<small>Factor ×1.00</small></span><div class="stepper"><span class="sb" aria-label="Decrease loaves">−</span><div class="inp"><input value="1" aria-label="Loaves"></div><span class="sb" aria-label="Increase loaves">+</span></div><span class="tgt"><span class="help">or</span><span class="inp"><input value="761" aria-label="Target dough"><span class="unit">g</span></span></span></div>
+            <div class="card">
+              <h3><span>S3 · Ingredients</span><span>(g)</span></h3>
+              <div class="ing"><span class="name">Water</span><span class="val"><span class="g">246 g</span><span class="pct">· 56.0%</span></span></div>
+              <div class="ing"><span class="name">Sea salt</span><span class="val"><span class="g">12 g</span><span class="pct">· 2.7%</span></span></div>
+              <div class="ing"><span class="name">Starter<small>100% hydration</small></span><span class="val"><span class="g">128 g</span><span class="pct">· 29.2%</span></span></div>
+              <div class="ing"><span class="name">Bread flour</span><span class="val"><span class="g">375 g</span><span class="pct">· 85.4%</span></span></div>
+              <div class="ing total"><span class="name"><b>Total dough</b></span><span class="val"><span class="g">761 g</span></span></div>
+              <button class="btn outline block" style="margin-top:8px">Edit recipe / blend</button>
+            </div>
+            <div class="card">
+              <h3>S4 · Ratios &amp; controls</h3>
+              <div class="row"><div><div style="font-weight:500">Include starter</div><div class="help">of total flour incl. starter</div></div><div class="row" style="gap:8px"><button class="iconbtn" aria-label="About basis" style="width:32px;height:32px">?</button><button class="switch" role="switch" aria-checked="true" aria-label="Include starter"></button></div></div>
+              <div class="divider"></div>
+              <div class="ratio key"><span>True hydration<div class="help">310 g water / 439 g flour</div></span><span><span class="v">70.6%</span><span class="edit">edit</span></span></div>
+              <div class="ratio"><span>Salt</span><span><span class="v">2.7%</span><span class="edit">edit</span></span></div>
+              <div class="ratio"><span>Starter (inoculation)<div class="help">flour from starter 14.6%</div></span><span><span class="v">29.2%</span><span class="edit">edit</span></span></div>
+              <div class="divider"></div>
+              <div class="help">Flour blend · share of total flour</div>
+              <div class="blend"><div class="b"><span>Bread flour</span><span>85.4%</span></div><div class="b"><span>Starter flour (rye)</span><span>14.6%</span></div></div>
+              <button class="btn accent block" style="margin-top:12px">Adjust ratios</button>
+            </div>
+            <button class="btn secondary block">Save as new recipe</button>
+          </div>
+        </div>
+        <div class="summary" role="status" aria-label="Scaled grams summary">
+          <div class="line1"><span class="help">Total dough · ×1.00 · true hydration <b style="color:var(--brand)">70.6%</b></span><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></span></div>
+          <div class="line1"><strong class="num" style="font-size:22px">761 g</strong><div class="chips" style="justify-content:flex-end"><span class="chip">Water <b>246</b></span><span class="chip">Salt <b>12</b></span><span class="chip">Starter <b>128</b></span><span class="chip">Flour <b>375</b></span></div></div>
+        </div>
+        <div class="bottomnav"><span>Recipes<i></i></span><span class="on" aria-current="page">Calculator<i></i></span><span>General<i></i></span></div>
+      </div></div>
+    </div>
+
+    <div>
+      <p class="frame-label">Desktop browser · 1120 px</p>
+      <div class="browser">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">baking-calculator.local/</span></div>
+        <div class="viewport app">
+          <div class="dnav"><div class="brand"><span class="logo">B</span>Baking Calculator</div><div class="seg"><span class="on accent">Sourdough</span><span>General</span></div><div class="spacer"></div><button class="btn outline">Recipes</button><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+          <div class="cols">
+            <div class="col">
+              <div class="card">
+                <h3>S1 · Recipe</h3>
+                <div class="select recipe"><span>Sourdough OG</span><span class="chev" aria-hidden="true">▾</span></div>
+                <div class="help" style="margin-top:12px">Flour option</div>
+                <div class="optseg" role="radiogroup" aria-label="Flour option"><span role="radio" aria-checked="false">A<small>Bread</small></span><span class="on" role="radio" aria-checked="true">B<small>Bread + einkorn</small></span><span role="radio" aria-checked="false">C<small>Bread + AP + einkorn</small></span></div>
+              </div>
+              <div class="card">
+                <h3>S2 · Scale</h3>
+                <div class="row"><span>Loaves</span><div class="stepper"><span class="sb">−</span><div class="inp"><input value="4" aria-label="Loaves"></div><span class="sb">+</span></div></div>
+                <div class="row" style="margin-top:8px"><span class="help">or target dough</span><div class="inp" style="width:160px"><input value="3044" aria-label="Target dough"><span class="unit">g</span></div></div>
+                <div class="help" style="margin-top:6px">Factor ×4.00</div>
+              </div>
+              <div class="card">
+                <h3>S5 · Recipe ingredients (base, 1 loaf) · inline editing</h3>
+                <div class="formrow"><label>Water</label><div class="inp"><input value="246"><span class="unit">g</span></div></div>
+                <div class="formrow"><label>Sea salt</label><div class="inp"><input value="12"><span class="unit">g</span></div></div>
+                <div class="formrow"><label>Starter</label><div class="inp"><input value="128"><span class="unit">g</span></div></div>
+                <div class="formrow"><label>Starter hydration</label><div class="inp"><input value="100"><span class="unit">%</span></div></div>
+                <div class="formrow"><label>Base loaves</label><div class="inp"><input value="1"></div></div>
+                <div class="help" style="margin:8px 0">Flours</div>
+                <div class="flourrow"><span>Bread flour</span><div class="inp"><input value="240"><span class="unit">g</span></div><button class="btn outline sm">Remove</button></div>
+                <div class="flourrow"><span>Einkorn</span><div class="inp"><input value="135"><span class="unit">g</span></div><button class="btn outline sm">Remove</button></div>
+                <div class="row" style="margin-top:8px"><button class="btn outline sm">+ Add flour</button><button class="btn outline sm">Edit blend shares</button></div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="dhero">
+                  <div><span class="k">Total dough · 4 loaves · ×4.00</span><div class="big">3,044<span>g</span></div><div class="meta">Opt B · 240 g bread + 135 g einkorn per loaf</div></div>
+                  <div class="side"><span class="k">True hydration</span><div class="hv">70.6%</div><div class="meta">incl. starter · salt 2.7% · starter 29.2%</div></div>
+                </div>
+                <div class="card">
+                <h3><span>S3 · Ingredients · 4 loaves (×4.00)</span><span>(g)</span></h3>
+                <table>
+                  <thead><tr><th>Ingredient</th><th class="r">Grams</th><th class="r">Baker's %</th></tr></thead>
+                  <tbody>
+                    <tr><td>Water</td><td class="r"><b>984 g</b></td><td class="r pct">56.0%</td></tr>
+                    <tr><td>Sea salt</td><td class="r"><b>48 g</b></td><td class="r pct">2.7%</td></tr>
+                    <tr><td>Starter <span class="help">(100% hydration)</span></td><td class="r"><b>512 g</b></td><td class="r pct">29.2%</td></tr>
+                    <tr><td>Bread flour</td><td class="r"><b>960 g</b></td><td class="r pct">54.7%</td></tr>
+                    <tr><td>Einkorn</td><td class="r"><b>540 g</b></td><td class="r pct">30.7%</td></tr>
+                    <tr><td><b>Total dough</b></td><td class="r" style="font-size:20px"><b>3,044 g</b></td><td></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card">
+                <h3>S4 · Ratios &amp; controls</h3>
+                <div class="row"><div><div style="font-weight:500">Include starter</div><div class="help">of total flour incl. starter</div></div><div class="row" style="gap:8px"><button class="iconbtn" aria-label="About basis" style="width:32px;height:32px">?</button><button class="switch" role="switch" aria-checked="true" aria-label="Include starter"></button></div></div>
+                <div class="divider"></div>
+                <div class="ratio key"><span>True hydration<div class="help">310 g water / 439 g flour</div></span><span><span class="v">70.6%</span><span class="edit">edit</span></span></div>
+                <div class="ratio"><span>Salt</span><span><span class="v">2.7%</span><span class="edit">edit</span></span></div>
+                <div class="ratio"><span>Starter (inoculation)<div class="help">flour from starter 14.6%</div></span><span><span class="v">29.2%</span><span class="edit">edit</span></span></div>
+                <div class="divider"></div>
+                <div class="help">Flour blend · share of total flour</div>
+                <div class="blend"><div class="b"><span>Bread flour</span><span>54.7%</span></div><div class="b"><span>Einkorn</span><span>30.7%</span></div><div class="b"><span>Starter flour (rye)</span><span>14.6%</span></div></div>
+                <button class="btn accent" style="margin-top:12px">Adjust ratios</button>
+              </div>
+            </div>
+          </div>
+          <div class="dfooter"><button class="btn outline" style="margin-right:auto">Reset to recipe</button><button class="btn secondary">Save</button><button class="btn primary">Save as new recipe</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes"><b>Sourdough OG flour options (1 loaf):</b> A · 375 g bread · B · 240 g bread + 135 g einkorn · C · 155 g bread + 110 g AP + 110 g einkorn. All three: 375 g flour, 761 g dough, true hydration 70.6%, salt 2.7%, starter 29.2%.<br><b>Inline % in S3:</b> each ingredient's own share of total flour (Water 246 g · 56.0%), per Luis's Stage 4 decision. True hydration (70.6%) appears in the ratios card and the pinned summary bar.</div>
+</section>
+
+<!-- ======================= EDIT RECIPE ======================= -->
+<section class="screen" id="edit-recipe">
+  <h2>Edit recipe / blend</h2>
+  <p class="desc">Mobile: dedicated Edit recipe screen (Opt C). Desktop: fields are inline on the calculator; "Edit blend shares" opens this blend panel.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Phone · 390 px</p>
+      <div class="phone"><div class="scr app">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ▮</span></div>
+        <div class="topbar"><button class="iconbtn" aria-label="Back">‹</button><b>Edit recipe</b><button class="btn primary sm">Done</button></div>
+        <div class="content">
+          <div class="stack">
+            <div class="card"><h3>S1 · Basics</h3>
+              <div class="formrow" style="grid-template-columns:110px 1fr"><label>Name</label><div class="inp"><input class="left" value="Sourdough OG C"></div></div>
+              <div class="formrow" style="grid-template-columns:110px 1fr"><label>Base loaves</label><div class="inp"><input value="1"></div></div>
+            </div>
+            <div class="card"><h3>S2 · Dough</h3>
+              <div class="formrow" style="grid-template-columns:1fr 130px"><label>Water</label><div class="inp"><input value="246"><span class="unit">g</span></div></div>
+              <div class="formrow" style="grid-template-columns:1fr 130px"><label>Sea salt</label><div class="inp"><input value="12"><span class="unit">g</span></div></div>
+              <div class="formrow" style="grid-template-columns:1fr 130px"><label>Starter</label><div class="inp"><input value="128"><span class="unit">g</span></div></div>
+              <div class="formrow" style="grid-template-columns:1fr 130px"><label>Starter hydration</label><div class="inp"><input value="100"><span class="unit">%</span></div></div>
+            </div>
+            <div class="card"><h3><span>S3 · Flour blend</span><span>grams · share</span></h3>
+              <div style="margin-bottom:10px"><div class="help">Bread flour</div><div class="row" style="gap:8px"><div class="inp" style="flex:1"><input value="155"><span class="unit">g</span></div><div class="inp" style="flex:1"><input value="41.3"><span class="unit">%</span></div></div></div>
+              <div style="margin-bottom:10px"><div class="help">AP flour</div><div class="row" style="gap:8px"><div class="inp" style="flex:1"><input value="110"><span class="unit">g</span></div><div class="inp" style="flex:1"><input value="29.3"><span class="unit">%</span></div></div></div>
+              <div style="margin-bottom:10px"><div class="help">Einkorn</div><div class="row" style="gap:8px"><div class="inp" style="flex:1"><input value="110"><span class="unit">g</span></div><div class="inp" style="flex:1"><input value="29.3"><span class="unit">%</span></div></div></div>
+              <button class="btn outline sm">+ Add flour</button>
+              <div class="divider"></div>
+              <div class="row"><b>Total added flour</b><b class="num">375 g</b></div>
+              <div class="help">Opt C normalized: 155 + 110 + 110 g (+5 g bread flour vs. original note)</div>
+            </div>
+            <div class="row" style="gap:8px"><button class="btn outline" style="flex:1">Cancel</button><button class="btn primary" style="flex:1">Done</button></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <p class="frame-label">Desktop browser · blend panel over calculator</p>
+      <div class="browser">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">baking-calculator.local/</span></div>
+        <div class="viewport app panel-wrap">
+          <div class="dnav"><div class="brand"><span class="logo">B</span>Baking Calculator</div><div class="seg"><span class="on accent">Sourdough</span><span>General</span></div><div class="spacer"></div><button class="btn outline">Recipes</button><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+          <div class="cols">
+            <div class="col"><div class="card"><h3>S5 · Recipe ingredients (inline)</h3>
+              <div class="formrow"><label>Water</label><div class="inp"><input value="246"><span class="unit">g</span></div></div>
+              <div class="formrow"><label>Sea salt</label><div class="inp"><input value="12"><span class="unit">g</span></div></div>
+              <div class="formrow"><label>Starter</label><div class="inp"><input value="128"><span class="unit">g</span></div></div>
+              <div class="flourrow"><span>Bread flour</span><div class="inp"><input value="155"><span class="unit">g</span></div><button class="btn outline sm">Remove</button></div>
+              <div class="flourrow"><span>AP flour</span><div class="inp"><input value="110"><span class="unit">g</span></div><button class="btn outline sm">Remove</button></div>
+              <div class="flourrow"><span>Einkorn</span><div class="inp"><input value="110"><span class="unit">g</span></div><button class="btn outline sm">Remove</button></div>
+            </div></div>
+            <div class="col"><div class="card"><h3>S3 · Ingredients · Opt C</h3>
+              <div class="ing"><span class="name">Bread flour</span><span class="val"><span class="g">155 g</span><span class="pct">· 35.3%</span></span></div>
+              <div class="ing"><span class="name">AP flour</span><span class="val"><span class="g">110 g</span><span class="pct">· 25.1%</span></span></div>
+              <div class="ing"><span class="name">Einkorn</span><span class="val"><span class="g">110 g</span><span class="pct">· 25.1%</span></span></div>
+              <div class="ing total"><span class="name"><b>Total dough</b></span><span class="val"><span class="g">761 g</span></span></div>
+            </div></div>
+          </div>
+          <div class="overlay" style="top:60px"></div>
+          <div class="dialog" role="dialog" aria-label="Edit flour blend" style="width:720px;max-width:720px">
+            <div class="row"><b style="font-size:18px">Edit flour blend · Sourdough OG, Opt C</b><button class="iconbtn" aria-label="Close">✕</button></div>
+            <table>
+              <thead><tr><th>Flour</th><th class="r">Grams</th><th class="r">Share of added</th><th class="r">Share of total</th></tr></thead>
+              <tbody>
+                <tr><td>Bread flour</td><td class="r"><div class="inp" style="width:130px;margin-left:auto"><input value="155"><span class="unit">g</span></div></td><td class="r"><div class="inp" style="width:110px;margin-left:auto"><input value="41.3"><span class="unit">%</span></div></td><td class="r pct">35.3%</td></tr>
+                <tr><td>AP flour</td><td class="r"><div class="inp" style="width:130px;margin-left:auto"><input value="110"><span class="unit">g</span></div></td><td class="r"><div class="inp" style="width:110px;margin-left:auto"><input value="29.3"><span class="unit">%</span></div></td><td class="r pct">25.1%</td></tr>
+                <tr><td>Einkorn</td><td class="r"><div class="inp" style="width:130px;margin-left:auto"><input value="110"><span class="unit">g</span></div></td><td class="r"><div class="inp" style="width:110px;margin-left:auto"><input value="29.3"><span class="unit">%</span></div></td><td class="r pct">25.1%</td></tr>
+                <tr><td>Starter flour (rye)</td><td class="r">64 g</td><td class="r">—</td><td class="r pct">14.6%</td></tr>
+                <tr><td><b>Total added flour</b></td><td class="r"><b>375 g</b></td><td class="r"><b>100.0%</b></td><td class="r">439 g incl. starter</td></tr>
+              </tbody>
+            </table>
+            <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn outline">Cancel</button><button class="btn primary">Apply</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ADJUST RATIOS ======================= -->
+<section class="screen" id="adjust-ratios">
+  <h2>Adjust ratios</h2>
+  <p class="desc">True hydration 70.6% → 75.0%, keeping total dough at 761 g. Mobile: bottom sheet. Desktop: right side panel.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Phone · 390 px</p>
+      <div class="phone"><div class="scr app">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ▮</span></div>
+        <div class="topbar"><div class="brand"><span class="logo">B</span>Baking Calculator</div><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+        <div class="content"><div class="stack"><div class="card"><h3>S3 · Ingredients</h3><div class="ing"><span class="name">Water</span><span class="val"><span class="g">246 g</span></span></div><div class="ing"><span class="name">Bread flour</span><span class="val"><span class="g">375 g</span></span></div></div></div></div>
+        <div class="overlay"></div>
+        <div class="sheet" role="dialog" aria-label="Adjust ratios">
+          <div class="grab"></div>
+          <div class="row"><b style="font-size:18px">Adjust ratios</b><button class="iconbtn" aria-label="Close">✕</button></div>
+          <div class="row"><span>True hydration <span class="chg">•</span></span><div class="stepper"><span class="sb">−</span><div class="inp focus" style="width:88px"><input value="75.0"></div><span class="unit">%</span><span class="sb">+</span></div></div>
+          <div class="row"><span>Salt</span><div class="stepper"><span class="sb">−</span><div class="inp" style="width:88px"><input value="2.7"></div><span class="unit">%</span><span class="sb">+</span></div></div>
+          <div class="row"><span>Starter (inoculation)</span><div class="stepper"><span class="sb">−</span><div class="inp" style="width:88px"><input value="29.2"></div><span class="unit">%</span><span class="sb">+</span></div></div>
+          <div class="divider"></div>
+          <div class="help">Keep constant</div>
+          <div class="radio on"><i></i>Total dough weight (761 g)</div>
+          <div class="radio"><i></i>Loaf count (1 loaf)</div>
+          <table><thead><tr><th>Preview</th><th class="r">Before</th><th class="r">After</th></tr></thead>
+            <tbody>
+              <tr><td>Water</td><td class="r">246 g</td><td class="r">259 g <span class="chg">•</span></td></tr>
+              <tr><td>Sea salt</td><td class="r">12 g</td><td class="r">12 g</td></tr>
+              <tr><td>Starter</td><td class="r">128 g</td><td class="r">125 g <span class="chg">•</span></td></tr>
+              <tr><td>Bread flour</td><td class="r">375 g</td><td class="r">366 g <span class="chg">•</span></td></tr>
+              <tr><td><b>Total dough</b></td><td class="r">761 g</td><td class="r">761 g</td></tr>
+            </tbody></table>
+          <div class="row" style="gap:8px"><button class="btn outline" style="flex:1">Reset</button><button class="btn primary" style="flex:1">Apply</button></div>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <p class="frame-label">Desktop browser · side panel</p>
+      <div class="browser">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">baking-calculator.local/</span></div>
+        <div class="viewport app panel-wrap">
+          <div class="dnav"><div class="brand"><span class="logo">B</span>Baking Calculator</div><div class="seg"><span class="on accent">Sourdough</span><span>General</span></div><div class="spacer"></div><button class="btn outline">Recipes</button><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+          <div class="cols"><div class="col"><div class="card"><h3>S1 · Recipe</h3><div class="select"><span>Sourdough OG</span><span>▾</span></div></div></div>
+            <div class="col"><div class="card"><h3>S4 · Ratios &amp; controls</h3><div class="ratio key"><span>True hydration</span><span class="v">70.6%</span></div></div></div></div>
+          <div class="overlay" style="top:60px"></div>
+          <div class="sidepanel" role="dialog" aria-label="Adjust ratios">
+            <div class="row"><b style="font-size:18px">Adjust ratios</b><button class="iconbtn" aria-label="Close">✕</button></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+              <div>
+                <div class="row" style="margin-bottom:8px"><span>True hydration <span class="chg">•</span></span></div>
+                <div class="stepper" style="margin-bottom:12px"><span class="sb">−</span><div class="inp" style="width:88px"><input value="75.0"></div><span class="unit">%</span><span class="sb">+</span></div>
+                <div style="margin-bottom:8px">Salt</div>
+                <div class="stepper" style="margin-bottom:12px"><span class="sb">−</span><div class="inp" style="width:88px"><input value="2.7"></div><span class="unit">%</span><span class="sb">+</span></div>
+                <div style="margin-bottom:8px">Starter (inoculation)</div>
+                <div class="stepper" style="margin-bottom:12px"><span class="sb">−</span><div class="inp" style="width:88px"><input value="29.2"></div><span class="unit">%</span><span class="sb">+</span></div>
+                <div class="help">Keep constant</div>
+                <div class="radio on"><i></i>Total dough weight (761 g)</div>
+                <div class="radio"><i></i>Loaf count (1 loaf)</div>
+              </div>
+              <div>
+                <table><thead><tr><th>Preview</th><th class="r">Before</th><th class="r">After</th></tr></thead>
+                <tbody>
+                  <tr><td>Water</td><td class="r">246 g</td><td class="r">259 g <span class="chg">•</span></td></tr>
+                  <tr><td>Sea salt</td><td class="r">12 g</td><td class="r">12 g</td></tr>
+                  <tr><td>Starter</td><td class="r">128 g</td><td class="r">125 g <span class="chg">•</span></td></tr>
+                  <tr><td>Bread flour</td><td class="r">375 g</td><td class="r">366 g <span class="chg">•</span></td></tr>
+                  <tr><td><b>Total dough</b></td><td class="r">761 g</td><td class="r">761 g</td></tr>
+                </tbody></table>
+              </div>
+            </div>
+            <div class="row" style="justify-content:flex-end;gap:8px;margin-top:auto"><button class="btn outline">Reset</button><button class="btn primary">Apply</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= GENERAL ======================= -->
+<section class="screen" id="general-recipe">
+  <h2>General recipe</h2>
+  <p class="desc">Scale by yield 12 → 18 (×1.50). Ingredient data is placeholder, not one of Luis's recipes.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Phone · 390 px</p>
+      <div class="phone"><div class="scr app">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ▮</span></div>
+        <div class="topbar"><div class="brand"><span class="logo">B</span>Baking Calculator</div><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+        <div class="content pad-bottom"><div class="stack">
+          <div class="seg"><span>Sourdough</span><span class="on accent">General</span></div>
+          <div class="card"><h3>S1 · Recipe</h3>
+            <div class="select" style="margin-bottom:8px"><span>New general recipe</span><span>▾</span></div>
+            <div class="inp" style="margin-bottom:8px"><input class="left" placeholder="Recipe name"></div>
+            <div class="row" style="gap:8px"><span class="help">Base yield</span><div class="inp" style="width:90px"><input value="12"></div><div class="inp" style="width:120px"><input class="left" value="cookies"></div></div>
+          </div>
+          <div class="card"><h3><span>S2 · Ingredients</span><span>Flour base?</span></h3>
+            <div class="row" style="gap:8px;margin-bottom:8px"><div class="inp" style="flex:1"><input class="left" value="Butter"></div><div class="inp" style="width:100px"><input value="100"><span class="unit">g</span></div><span class="check"></span></div>
+            <div class="row" style="gap:8px;margin-bottom:8px"><div class="inp" style="flex:1"><input class="left" value="Sugar"></div><div class="inp" style="width:100px"><input value="80"><span class="unit">g</span></div><span class="check"></span></div>
+            <div class="row" style="gap:8px;margin-bottom:8px"><div class="inp" style="flex:1"><input class="left" value="Flour"></div><div class="inp" style="width:100px"><input value="150"><span class="unit">g</span></div><span class="check on">✓</span></div>
+            <div class="row" style="gap:8px;margin-bottom:8px"><div class="inp" style="flex:1"><input class="left" value="Egg"></div><div class="inp" style="width:100px"><input value="50"><span class="unit">g</span></div><span class="check"></span></div>
+            <button class="btn outline sm">+ Add ingredient</button>
+            <div class="divider"></div>
+            <div class="row"><b>Total weight</b><b class="num">380 g</b></div>
+          </div>
+          <div class="card"><h3>S3 · Scale by</h3>
+            <div class="row"><div class="radio on"><i></i>Yield</div><div class="inp" style="width:140px"><input value="18"><span class="unit">cookies</span></div></div>
+            <div class="row"><div class="radio"><i></i>Target total weight</div><div class="inp" style="width:140px"><input placeholder=""><span class="unit">g</span></div></div>
+            <div class="radio"><i></i>Limiting ingredient</div>
+            <div class="help">Factor ×1.50</div>
+          </div>
+          <div class="card"><h3>S4 · Scaled</h3>
+            <div class="ing"><span class="name">Butter</span><span class="val"><span class="g">150 g</span><span class="pct">· 66.7%</span></span></div>
+            <div class="ing"><span class="name">Sugar</span><span class="val"><span class="g">120 g</span><span class="pct">· 53.3%</span></span></div>
+            <div class="ing"><span class="name">Flour</span><span class="val"><span class="g">225 g</span><span class="pct">· 100%</span></span></div>
+            <div class="ing"><span class="name">Egg</span><span class="val"><span class="g">75 g</span><span class="pct">· 33.3%</span></span></div>
+            <div class="ing total"><span class="name"><b>Total weight</b></span><span class="val"><span class="g">570 g</span></span></div>
+          </div>
+          <button class="btn secondary block">Save recipe</button>
+        </div></div>
+        <div class="summary" role="status"><div class="line1"><span class="help">Scaled total · ×1.50</span><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></span></div><div class="line1"><strong class="num" style="font-size:22px">570 g</strong><div class="chips" style="justify-content:flex-end"><span class="chip">18 cookies</span><span class="chip">Flour <b>225</b></span></div></div></div>
+        <div class="bottomnav"><span>Recipes<i></i></span><span>Calculator<i></i></span><span class="on" aria-current="page">General<i></i></span></div>
+      </div></div>
+    </div>
+    <div>
+      <p class="frame-label">Desktop browser · 1120 px</p>
+      <div class="browser">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">baking-calculator.local/general</span></div>
+        <div class="viewport app">
+          <div class="dnav"><div class="brand"><span class="logo">B</span>Baking Calculator</div><div class="seg"><span>Sourdough</span><span class="on accent">General</span></div><div class="spacer"></div><button class="btn outline">Recipes</button><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+          <div class="cols">
+            <div class="col"><div class="card"><h3>S1 + S2 · Recipe &amp; ingredients</h3>
+              <div class="inp" style="margin-bottom:8px"><input class="left" placeholder="Recipe name"></div>
+              <div class="row" style="gap:8px;margin-bottom:12px"><span class="help">Base yield</span><div class="inp" style="width:90px"><input value="12"></div><div class="inp" style="width:120px"><input class="left" value="cookies"></div></div>
+              <table><thead><tr><th>Ingredient</th><th class="r">Amount</th><th class="r">Flour base</th></tr></thead><tbody>
+                <tr><td>Butter</td><td class="r">100 g</td><td class="r"><span class="check" style="margin-left:auto"></span></td></tr>
+                <tr><td>Sugar</td><td class="r">80 g</td><td class="r"><span class="check" style="margin-left:auto"></span></td></tr>
+                <tr><td>Flour</td><td class="r">150 g</td><td class="r"><span class="check on" style="margin-left:auto">✓</span></td></tr>
+                <tr><td>Egg</td><td class="r">50 g</td><td class="r"><span class="check" style="margin-left:auto"></span></td></tr>
+                <tr><td><b>Total weight</b></td><td class="r"><b>380 g</b></td><td></td></tr>
+              </tbody></table>
+              <button class="btn outline sm" style="margin-top:8px">+ Add ingredient</button>
+            </div></div>
+            <div class="col">
+              <div class="card"><h3>S3 · Scale by</h3>
+                <div class="row"><div class="radio on"><i></i>Yield</div><div class="inp" style="width:160px"><input value="18"><span class="unit">cookies</span></div></div>
+                <div class="row"><div class="radio"><i></i>Target total weight</div><div class="inp" style="width:160px"><input><span class="unit">g</span></div></div>
+                <div class="row"><div class="radio"><i></i>Limiting ingredient</div><div class="row" style="gap:8px"><div class="select" style="width:120px"><span>Butter</span><span>▾</span></div><div class="inp" style="width:110px"><input><span class="unit">g</span></div></div></div>
+                <div class="help">Factor ×1.50</div>
+              </div>
+              <div class="card"><h3>S4 · Scaled</h3>
+                <table><thead><tr><th>Ingredient</th><th class="r">Scaled</th><th class="r">Baker's %</th></tr></thead><tbody>
+                  <tr><td>Butter</td><td class="r"><b>150 g</b></td><td class="r pct">66.7%</td></tr>
+                  <tr><td>Sugar</td><td class="r"><b>120 g</b></td><td class="r pct">53.3%</td></tr>
+                  <tr><td>Flour</td><td class="r"><b>225 g</b></td><td class="r pct">100.0%</td></tr>
+                  <tr><td>Egg</td><td class="r"><b>75 g</b></td><td class="r pct">33.3%</td></tr>
+                  <tr><td><b>Total weight</b></td><td class="r" style="font-size:20px"><b>570 g</b></td><td></td></tr>
+                </tbody></table>
+              </div>
+            </div>
+          </div>
+          <div class="dfooter"><button class="btn outline" style="margin-right:auto">Clear</button><button class="btn primary">Save recipe</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= RECIPES ======================= -->
+<section class="screen" id="recipes">
+  <h2>Recipes</h2>
+  <p class="desc">Built-in Sourdough OG plus locally saved recipes.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Phone · 390 px</p>
+      <div class="phone"><div class="scr app">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ▮</span></div>
+        <div class="topbar"><button class="iconbtn" aria-label="Back">‹</button><b>Recipes</b><span style="width:44px"></span></div>
+        <div class="content" style="padding-bottom:72px"><div class="stack">
+          <div class="inp"><input class="left" placeholder="Search recipes…"></div>
+          <div class="card"><h3>S1 · Built-in</h3>
+            <div class="row"><div><b class="rname">Sourdough OG</b><div class="help">A Bread · B +einkorn · C +AP · 761 g / loaf</div></div><button class="btn outline sm">Open</button></div>
+          </div>
+          <div class="card"><h3>S2 · Saved</h3>
+            <div class="row" style="min-height:52px"><div><b class="rname">Sourdough OG · 4 loaves</b><div class="help">Sourdough · edited Dec 17</div></div><div class="row" style="gap:6px"><button class="iconbtn" aria-label="More actions">⋯</button><button class="btn outline sm">Open</button></div></div>
+            <div class="divider"></div>
+            <div class="row" style="min-height:52px"><div><b class="rname">General · saved recipe</b><div class="help">General · edited Dec 15</div></div><div class="row" style="gap:6px"><button class="iconbtn" aria-label="More actions">⋯</button><button class="btn outline sm">Open</button></div></div>
+          </div>
+          <button class="btn secondary block">+ New sourdough recipe</button>
+          <button class="btn secondary block">+ New general recipe</button>
+        </div></div>
+        <div class="bottomnav"><span class="on" aria-current="page">Recipes<i></i></span><span>Calculator<i></i></span><span>General<i></i></span></div>
+      </div></div>
+    </div>
+    <div>
+      <p class="frame-label">Desktop browser · 1120 px</p>
+      <div class="browser">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">baking-calculator.local/recipes</span></div>
+        <div class="viewport app">
+          <div class="dnav"><div class="brand"><span class="logo">B</span>Baking Calculator</div><div class="seg"><span class="on accent">Sourdough</span><span>General</span></div><div class="spacer"></div><button class="btn primary">Recipes</button><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+          <div style="padding:24px">
+            <div class="row" style="margin-bottom:16px"><div class="inp" style="width:360px"><input class="left" placeholder="Search recipes…"></div><button class="btn primary">+ New recipe ▾</button></div>
+            <table><thead><tr><th>Name</th><th>Type</th><th>Base</th><th>Last edited</th><th class="r">Actions</th></tr></thead><tbody>
+              <tr><td><span class="rname">Sourdough OG</span> <span class="help">(built-in)</span></td><td>Sourdough</td><td>761 g / loaf</td><td>—</td><td class="r"><button class="btn outline sm">Open</button></td></tr>
+              <tr><td><span class="rname">Sourdough OG · 4 loaves</span></td><td>Sourdough</td><td>761 g / loaf</td><td>Dec 17</td><td class="r"><button class="btn outline sm">Open</button> <button class="btn outline sm">Rename</button> <button class="btn danger sm">Delete</button></td></tr>
+              <tr><td><span class="rname">General · saved recipe</span></td><td>General</td><td>12 cookies</td><td>Dec 15</td><td class="r"><button class="btn outline sm">Open</button> <button class="btn outline sm">Rename</button> <button class="btn danger sm">Delete</button></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= SETTINGS ======================= -->
+<section class="screen" id="settings">
+  <h2>Settings</h2>
+  <p class="desc">Units, rounding, and default baker's % basis. Mobile: bottom sheet. Desktop: dialog.</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Phone · 390 px</p>
+      <div class="phone"><div class="scr app">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ▮</span></div>
+        <div class="topbar"><div class="brand"><span class="logo">B</span>Baking Calculator</div><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+        <div class="overlay"></div>
+        <div class="sheet" role="dialog" aria-label="Settings">
+          <div class="grab"></div>
+          <div class="row"><b style="font-size:18px">Settings</b><button class="iconbtn" aria-label="Close">✕</button></div>
+          <div class="help">S1 · Units</div>
+          <div class="radio on"><i></i>Grams (g)</div>
+          <div class="radio"><i></i>Ounces (oz)</div>
+          <div class="help">S2 · Rounding (grams)</div>
+          <div class="radio on"><i></i>Whole grams</div>
+          <div class="radio"><i></i>1 decimal</div>
+          <div class="help">S3 · Baker's % basis</div>
+          <div class="row"><span>Include starter by default<div class="help">True hydration 70.6%</div></span><button class="switch" role="switch" aria-checked="true" aria-label="Include starter"></button></div>
+          <button class="btn primary block">Done</button>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <p class="frame-label">Desktop browser · dialog</p>
+      <div class="browser">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">baking-calculator.local/</span></div>
+        <div class="viewport app panel-wrap">
+          <div class="dnav"><div class="brand"><span class="logo">B</span>Baking Calculator</div><div class="spacer"></div><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+          <div class="overlay" style="top:60px"></div>
+          <div class="dialog" role="dialog" aria-label="Settings">
+            <div class="row"><b style="font-size:18px">Settings</b><button class="iconbtn" aria-label="Close">✕</button></div>
+            <div class="help">S1 · Units</div>
+            <div class="row"><div class="radio on"><i></i>Grams (g)</div><div class="radio"><i></i>Ounces (oz)</div></div>
+            <div class="help">S2 · Rounding (grams)</div>
+            <div class="row"><div class="radio on"><i></i>Whole grams</div><div class="radio"><i></i>1 decimal</div></div>
+            <div class="help">S3 · Baker's % basis</div>
+            <div class="row"><span>Include starter by default</span><button class="switch" role="switch" aria-checked="true" aria-label="Include starter"></button></div>
+            <div class="row" style="justify-content:flex-end"><button class="btn primary">Done</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= STATES ======================= -->
+<section class="screen" id="states">
+  <h2>States</h2>
+  <p class="desc">Loading, error, empty, and success for core interactions. Mobile also shows the pinned summary bar in error ("—").</p>
+  <div class="frames">
+    <div>
+      <p class="frame-label">Phone · error state</p>
+      <div class="phone"><div class="scr app">
+        <div class="statusbar"><span>9:41</span><span class="icons">●●● ▮</span></div>
+        <div class="topbar"><div class="brand"><span class="logo">B</span>Baking Calculator</div><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+        <div class="content pad-bottom"><div class="stack">
+          <div class="seg"><span class="on accent">Sourdough</span><span>General</span></div>
+          <div class="card"><h3>S2 · Scale · error</h3>
+            <div class="row"><span>Loaves</span><div class="stepper"><span class="sb">−</span><div class="inp err"><input value="0" aria-invalid="true"></div><span class="sb">+</span></div></div>
+            <div class="err">! Loaves must be above 0.</div>
+          </div>
+          <div class="card"><h3>Edit recipe · flour blend error</h3>
+            <div class="help">Bread flour</div><div class="inp err"><input value="-20"><span class="unit">g</span></div>
+            <div class="err">! Flour can't be negative.</div>
+            <button class="btn primary block" disabled style="margin-top:8px">Done</button>
+          </div>
+          <div class="card"><h3>S3 · Ingredients</h3>
+            <div class="ing"><span class="name">Water</span><span class="val"><span class="g">—</span></span></div>
+            <div class="ing"><span class="name">Sea salt</span><span class="val"><span class="g">—</span></span></div>
+            <div class="ing"><span class="name">Starter</span><span class="val"><span class="g">—</span></span></div>
+            <div class="ing"><span class="name">Bread flour</span><span class="val"><span class="g">—</span></span></div>
+            <div class="ing total"><span class="name"><b>Total dough</b></span><span class="val"><span class="g">—</span></span></div>
+          </div>
+          <div class="toast"><span class="ok">✓</span> Saved "Sourdough OG · 4 loaves"</div>
+        </div></div>
+        <div class="summary" role="status"><div class="line1"><span class="help">Total dough</span><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg></span></div><div class="line1"><strong class="num" style="font-size:22px">—</strong><div class="chips" style="justify-content:flex-end"><span class="chip">Fix loaves to see grams</span></div></div></div>
+        <div class="bottomnav"><span>Recipes<i></i></span><span class="on">Calculator<i></i></span><span>General<i></i></span></div>
+      </div></div>
+    </div>
+    <div>
+      <p class="frame-label">Desktop browser · loading, empty, error banner</p>
+      <div class="browser">
+        <div class="chrome"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="url">baking-calculator.local/</span></div>
+        <div class="viewport app">
+          <div class="dnav"><div class="brand"><span class="logo">B</span>Baking Calculator</div><div class="seg"><span class="on accent">Sourdough</span><span>General</span></div><div class="spacer"></div><button class="btn outline">Recipes</button><button class="iconbtn" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+          <div style="padding:24px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+            <div class="card" aria-busy="true"><h3>Loading</h3>
+              <div class="skel" style="width:70%;margin-bottom:12px"></div>
+              <div class="row" style="margin-bottom:10px"><div class="skel" style="width:45%"></div><div class="skel" style="width:20%"></div></div>
+              <div class="row" style="margin-bottom:10px"><div class="skel" style="width:40%"></div><div class="skel" style="width:20%"></div></div>
+              <div class="row" style="margin-bottom:10px"><div class="skel" style="width:50%"></div><div class="skel" style="width:20%"></div></div>
+              <div class="help">Loading recipe…</div>
+            </div>
+            <div class="card"><h3>Empty</h3>
+              <div class="empty"><b style="color:var(--foreground)">No ingredients yet.</b><div style="margin:6px 0 12px">Enter flour, water, and starter to see ratios.</div><button class="btn primary sm">Add ingredients</button></div>
+            </div>
+            <div class="card"><h3>Error</h3>
+              <div class="banner">! Couldn't load "Sourdough OG · 4 loaves". It may be corrupted.</div>
+              <div class="row" style="gap:8px;margin-top:12px;justify-content:flex-start"><button class="btn outline sm">Open Sourdough OG</button><button class="btn outline sm">Back to recipes</button></div>
+              <div class="divider"></div>
+              <div class="help">Delete confirm</div>
+              <div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-top:6px"><b>Delete "Sourdough OG · 4 loaves"?</b><div class="help">This can't be undone.</div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:8px"><button class="btn outline sm">Cancel</button><button class="btn danger sm">Delete</button></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+  const tabs=[...document.querySelectorAll('nav.tabs button')];
+  function show(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+    tabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.screen===id)));
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>show(t.dataset.screen)));
+  const root=document.documentElement;
+  const btns=[...document.querySelectorAll('.top .theme-toggle button')];
+  function setTheme(t){root.setAttribute('data-theme',t);btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===t)));}
+  btns.forEach(b=>b.addEventListener('click',()=>setTheme(b.dataset.set)));
+  const q=new URLSearchParams(location.search).get('theme');
+  setTheme(q==='dark'?'dark':'light');
+  const h=location.hash.slice(1); if(h&&document.getElementById(h)) show(h);
+</script>
+</body>
+</html>

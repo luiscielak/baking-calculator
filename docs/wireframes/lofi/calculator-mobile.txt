@@ -1,0 +1,68 @@
+CALCULATOR - MOBILE (primary screen, Sourdough mode)
+Viewport: ~390 px wide, single column, scrolls vertically
+State shown: Sourdough OG, flour option A, 1 loaf, default basis (true hydration incl. starter)
+
++--------------------------------------+
+| [*] Baking Calculator   [Button: (*)]|  <- settings icon
++--------------------------------------+
+| [Sourdough] | General                |  [A1] mode switch
++--------------------------------------+
+| [S1] RECIPE                          |
+| [Select: Sourdough OG  v]   [Save]   |  [A2]
+| Flour option                         |
+| (o) A  Bread                         |
+| ( ) B  Bread + einkorn               |
+| ( ) C  Bread + AP + einkorn          |  [A3]
++--------------------------------------+
+| [S2] SCALE                           |
+| Loaves   [-]  [ 1 ]  [+]             |  [A4]
+| or target dough [Input: 761 ] g      |  [A5]
+| Factor x1.00                         |
++--------------------------------------+
+| [S3] INGREDIENTS            (g)      |  [A6]
+| Water                    246 g       |
+| Sea salt                  12 g       |
+| Starter (100% hydr.)     128 g       |
+| Bread flour              375 g       |
+| ----------------------------------   |
+| Total dough              761 g       |
+| [Button: Edit recipe / blend]        |  [A7]
++--------------------------------------+
+| [S4] BAKER'S %                       |
+| Basis: [x] Include starter   [?]     |  [A8]
+| True hydration            70.6 %     |  <- editable [A9]
+|   of total flour incl. starter       |
+| Salt                       2.7 %     |  <- editable
+| Starter (inoculation)     29.2 %     |  <- editable
+|   flour from starter      14.6 %     |
+| ----------------------------------   |
+| Blend (share of total flour)         |
+|   Bread flour             85.4 %     |
+|   Starter flour (rye)     14.6 %     |
+| [Button: Adjust ratios]              |  [A9]
++--------------------------------------+
+| [Button: Save as new recipe]         |  [A10]
++--------------------------------------+
+| [Recipes]   [Calculator]  [General]  |  [A11] bottom nav
++--------------------------------------+
+
+ANNOTATIONS
+[A1]  Segmented switch: Sourdough | General. Switching keeps each mode's last state.
+[A2]  Recipe picker lists built-in Sourdough OG (A/B/C) + saved recipes. [Save] opens the save sheet.
+[A3]  Flour option radios only appear for Sourdough OG (FR-001). Picking B or C swaps the flour lines in [S3] and blend lines in [S4].
+[A4]  Loaf stepper; 1-6 quick range, number can be typed (decimals allowed). Scales all grams; ratios unchanged (FR-005).
+[A5]  Target dough weight alternative to loaf count. Editing one updates the other and the factor.
+[A6]  Scaled grams for the current batch. Unit follows Settings (g default, oz option) (FR-012).
+[A7]  Opens edit-recipe (ingredients in grams, starter hydration, flour blend) (FR-002, FR-007).
+[A8]  Basis toggle, ON by default = true hydration incl. starter (70.6%). OFF = added water / added flour (65.6%). [?] explains the basis (FR-004, decision D2).
+[A9]  Ratio rows are tappable; opens adjust-ratios focused on that ratio (FR-006).
+[A10] Save sheet: name, save / save as copy (FR-010).
+[A11] Bottom navigation between Recipes, Calculator, General.
+
+FLOW HOOKS
+- F1 Read ratios:   app open -> calculator (Sourdough OG, Opt A) -> tap Opt B/C -> [S3]/[S4] update
+- F2 Scale batch:   calculator -> [S2] [-]/[+] or type loaves / target dough -> [S3] grams update
+- F3 Adjust ratios: calculator -> tap ratio row or [Adjust ratios] -> adjust-ratios -> [Apply] -> calculator (changed rows marked [*])
+- F5 Save/reuse:    calculator -> [Save] -> save sheet -> recipes
+- Edit recipe:      calculator -> [Edit recipe / blend] -> edit-recipe -> [Done] -> calculator
+- Settings:         [*] -> settings sheet

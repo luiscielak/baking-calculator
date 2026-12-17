@@ -1,0 +1,45 @@
+ADJUST RATIOS - MOBILE (sheet over calculator)
+Opened from a ratio row or [Adjust ratios] on calculator (FR-006).
+State shown: changing true hydration 70.6% -> 75.0%, hold total dough weight
+
++--------------------------------------+
+| Adjust ratios                   [x]  |
++--------------------------------------+
+| [S1] RATIOS                          |
+| True hydration                       |
+| [-]  [Input: 75.0 ] %  [+]    [*]    |  <- changed
+| Salt                                 |
+| [-]  [Input: 2.7  ] %  [+]           |
+| Starter (inoculation)                |
+| [-]  [Input: 29.2 ] %  [+]           |
+| Basis: [x] Include starter           |
++--------------------------------------+
+| [S2] KEEP CONSTANT                   |
+| (o) Total dough weight (761 g)       |  [A1]
+| ( ) Loaf count (1 loaf)              |
++--------------------------------------+
+| [S3] PREVIEW                         |  [A2]
+|                Before      After     |
+| Water           246 g      259 g [*] |
+| Sea salt         12 g       12 g     |
+| Starter         128 g      125 g [*] |
+| Bread flour     375 g      366 g [*] |
+| Total dough     761 g      761 g     |
++--------------------------------------+
+| [Button: Reset]   [Button: Apply]    |
++--------------------------------------+
+
+VARIANT - ERROR STATE
+| True hydration                       |
+| [-]  [Input: -5 ] %  [+]             |
+| ! Hydration must be above 0%.        |
+| [S3] PREVIEW  shows "-"              |
+
+ANNOTATIONS
+[A1]  Hold choice per FR-006; default hold total dough weight. Preview check: at 75% with 761 g held, water 259 g, starter 125 g, bread 366 g, salt 12 g (whole-gram display).
+[A2]  Changed values marked [*] (text marker, not color alone).
+[A3]  Starter hydration stays as set in edit-recipe.
+
+FLOW HOOKS
+- F3 Adjust ratios: calculator -> adjust-ratios -> edit % -> preview -> [Apply] -> calculator
+- [Reset] -> back to recipe ratios; [x] -> discard

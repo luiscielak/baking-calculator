@@ -1,0 +1,14 @@
+SETTINGS - DESKTOP (dialog, FR-012)
+
++----------------------------------------------------+
+| Settings                                  [x]      |
++----------------------------------------------------+
+| [S1] UNITS          (o) Grams (g)  ( ) Ounces      |
+| [S2] ROUNDING       (o) Whole grams  ( ) 1 decimal |
+| [S3] BAKER'S % BASIS [x] Include starter by default|
++----------------------------------------------------+
+|                                  [Button: Done]    |
++----------------------------------------------------+
+
+ANNOTATIONS / FLOW HOOKS
+- Same as settings-mobile.

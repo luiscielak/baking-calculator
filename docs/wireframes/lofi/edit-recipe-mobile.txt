@@ -1,0 +1,55 @@
+EDIT RECIPE - MOBILE (sourdough recipe entry + flour blend)
+Opened from calculator [Edit recipe / blend]. On desktop these fields are inline (calculator-desktop [S5]).
+State shown: editing Sourdough OG Opt C
+
++--------------------------------------+
+| [<] Back        Edit recipe   [Done] |
++--------------------------------------+
+| [S1] BASICS                          |
+| Name        [Input: Sourdough OG C ] |
+| Base loaves [Input: 1 ]              |
++--------------------------------------+
+| [S2] DOUGH                           |
+| Water            [Input: 246 ] g     |
+| Sea salt         [Input: 12  ] g     |
+| Starter          [Input: 128 ] g     |
+| Starter hydration[Input: 100 ] %     |  [A1]
++--------------------------------------+
+| [S3] FLOUR BLEND            [A2]     |
+|        grams        share of added   |
+| Bread flour                          |
+| [Input: 155 ] g   [Input: 41.3 ] %   |
+| AP flour                             |
+| [Input: 110 ] g   [Input: 29.3 ] %   |
+| Einkorn                              |
+| [Input: 110 ] g   [Input: 29.3 ] %   |
+| [Button: + Add flour]                |
+| ----------------------------------   |
+| Total added flour        375 g       |
++--------------------------------------+
+| [Button: Cancel]   [Button: Done]    |
++--------------------------------------+
+
+VARIANT - ERROR STATE (FR-011)
++--------------------------------------+
+| [S3] FLOUR BLEND                     |
+| Bread flour                          |
+| [Input: -20  ] g   <- ! error        |
+| ! Flour can't be negative.           |
+| AP flour       [Input:    ] g        |
+| ! Enter an amount.                   |
+| Total added flour          0 g       |
+| ! Add at least one flour above 0 g.  |
+| [Button: Done]  (disabled)           |
++--------------------------------------+
+
+ANNOTATIONS
+[A1]  Starter hydration defaults to 100% (PRD assumption A1).
+[A2]  Blend editor (FR-007): grams and share are linked; changing one share rebalances the others so total added flour stays constant unless the user edits total flour.
+[A3]  Built-in Sourdough OG can't be overwritten; [Done] keeps edits in the working copy, saving creates a new recipe.
+[A4]  Errors are inline, text + "!", and results never show stale values (FR-011).
+
+FLOW HOOKS
+- calculator -> [Edit recipe / blend] -> edit-recipe -> [Done] -> calculator
+- edit-recipe -> invalid input -> error variant -> fix -> [Done]
+- [+ Add flour] -> new blank flour row

@@ -1,0 +1,25 @@
+STATES - DESKTOP (loading, error, empty for core interactions)
+
+LOADING
++------------------------------------------------------------------------------------------------+
+| [*] Baking Calculator      [ Sourdough | General ]        [Button: Recipes] [Button: (*)]      |
++------------------------------------------------------------------------------------------------+
+| [................]                              | [............................]               |
+| [..........]                                    | [................]                           |
+| [..........]                                    | [................]                           |
+|                                                 | Loading recipe...                            |
++------------------------------------------------------------------------------------------------+
+
+ERROR - invalid target dough weight
+| Loaves   [-]  [ 1 ]  [+]                        | Water                      -                 |
+| or target dough [Input: -500 ] g                | Sea salt                   -                 |
+| ! Target dough must be above 0 g.               | ...                                          |
+|                                                 | Total dough                -                 |
+
+EMPTY - new general recipe
+| [S2] INGREDIENTS                                | [S4] SCALED                                  |
+| No ingredients yet.                             | Add ingredients to see scaled amounts.       |
+| [Button: + Add ingredient]                      |                                              |
+
+ANNOTATIONS
+- Same rules as states-mobile.

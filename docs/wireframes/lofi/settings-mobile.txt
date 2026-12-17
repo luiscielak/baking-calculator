@@ -1,0 +1,24 @@
+SETTINGS - MOBILE (sheet, FR-012)
+
++--------------------------------------+
+| Settings                        [x]  |
++--------------------------------------+
+| [S1] UNITS                           |
+| (o) Grams (g)                        |
+| ( ) Ounces (oz)                      |
++--------------------------------------+
+| [S2] ROUNDING (grams)                |
+| (o) Whole grams                      |
+| ( ) 1 decimal                        |
++--------------------------------------+
+| [S3] BAKER'S % BASIS                 |
+| [x] Include starter by default       |  [A1]
++--------------------------------------+
+| [Button: Done]                       |
++--------------------------------------+
+
+ANNOTATIONS
+[A1]  Default ON = true hydration incl. starter (decision D2). The per-recipe toggle on calculator overrides for the current view.
+
+FLOW HOOKS
+- calculator [*] -> settings -> [Done] -> calculator (units/rounding applied)

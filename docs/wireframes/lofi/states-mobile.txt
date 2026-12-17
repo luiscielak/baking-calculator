@@ -1,0 +1,56 @@
+STATES - MOBILE (loading, error, empty for core interactions)
+
+LOADING - app start / restoring last recipe (skeleton)
++--------------------------------------+
+| [*] Baking Calculator   [Button: (*)]|
++--------------------------------------+
+| [Sourdough] | General                |
++--------------------------------------+
+| [S1] RECIPE                          |
+| [...............]                    |
+| [S3] INGREDIENTS                     |
+| [..........]        [....]           |
+| [..........]        [....]           |
+| [..........]        [....]           |
++--------------------------------------+
+| Loading recipe...                    |
++--------------------------------------+
+
+ERROR - invalid loaf count (FR-011)
++--------------------------------------+
+| [S2] SCALE                           |
+| Loaves   [-]  [ 0 ]  [+]             |
+| ! Loaves must be above 0.            |
+| ----------------------------------   |
+| [S3] INGREDIENTS                     |
+| Water                      -         |
+| Sea salt                   -         |
+| Starter                    -         |
+| Bread flour                -         |
+| Total dough                -         |
++--------------------------------------+
+
+ERROR - saved recipe can't be read from device storage
++--------------------------------------+
+| ! Couldn't load "Sourdough OG -      |
+|   4 loaves". It may be corrupted.    |
+| [Button: Open Sourdough OG]          |
+| [Button: Back to recipes]            |
++--------------------------------------+
+
+EMPTY - new sourdough recipe (nothing entered)
++--------------------------------------+
+| [S1] RECIPE                          |
+| [Select: New sourdough recipe v]     |
+| [S3] INGREDIENTS                     |
+| No ingredients yet.                  |
+| [Button: Add ingredients]            |
+| [S4] BAKER'S %                       |
+| Enter flour, water, and starter to   |
+| see ratios.                          |
++--------------------------------------+
+
+ANNOTATIONS
+[A1]  Loading uses skeleton placeholders; calculation itself is instant, so loading only covers start-up/restore.
+[A2]  Errors replace outputs with "-", never stale numbers (FR-011).
+[A3]  Empty states explain the next action and offer it as a button.
