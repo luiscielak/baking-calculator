@@ -1,0 +1,50 @@
+CALCULATOR - DESKTOP (primary screen, Sourdough mode)
+Viewport: >= 1024 px, two columns: inputs left, results right
+State shown: Sourdough OG, flour option B, 4 loaves, default basis
+
++------------------------------------------------------------------------------------------------+
+| [*] Baking Calculator      [ Sourdough | General ]        [Button: Recipes] [Button: (*)]      |
++------------------------------------------------------------------------------------------------+
+| INPUTS                                          | RESULTS                                      |
+|                                                 |                                              |
+| [S1] RECIPE                                     | [S3] INGREDIENTS - 4 loaves (x4.00)     (g)  |
+| [Select: Sourdough OG  v]                       | Ingredient            Grams      Baker's %   |
+| Flour option                                    | Water                  984 g       56.0 %    |
+| ( ) A  Bread                                    | Sea salt                48 g        2.7 %    |
+| (o) B  Bread + einkorn                          | Starter (100% hydr.)   512 g       29.2 %    |
+| ( ) C  Bread + AP + einkorn                     | Bread flour            960 g       54.7 %    |
+|                                                 | Einkorn                540 g       30.7 %    |
+| [S2] SCALE                                      | -------------------------------------------  |
+| Loaves   [-]  [ 4 ]  [+]                        | Total dough          3,044 g      [A2]       |
+| or target dough [Input: 3044 ] g                |                                              |
+| Factor x4.00                                    | [S4] BAKER'S %                               |
+|                                                 | Basis: [x] Include starter  [?]              |
+| [S5] RECIPE INGREDIENTS (base, 1 loaf)          | True hydration        70.6 %   [edit]        |
+| Water            [Input: 246 ] g                |   of total flour incl. starter               |
+| Sea salt         [Input: 12  ] g                | Salt                   2.7 %   [edit]        |
+| Starter          [Input: 128 ] g                | Starter (inoculation) 29.2 %   [edit]        |
+| Starter hydr.    [Input: 100 ] %                |   flour from starter  14.6 %                 |
+| Base loaves      [Input: 1   ]                  | -------------------------------------------  |
+| Flours                                          | Blend (share of total flour)                 |
+|  Bread flour     [Input: 240 ] g   [x remove]   |   Bread flour         54.7 %                 |
+|  Einkorn         [Input: 135 ] g   [x remove]   |   Einkorn             30.7 %                 |
+|  [Button: + Add flour]                          |   Starter flour (rye) 14.6 %                 |
+| [Button: Edit blend shares]                     |                                              |
+|                                                 | [Button: Adjust ratios]                      |
++------------------------------------------------------------------------------------------------+
+| [Button: Reset to recipe]            [Button: Save]        [Button: Save as new recipe]        |
++------------------------------------------------------------------------------------------------+
+
+ANNOTATIONS
+[A1]  Desktop shows recipe editing inline ([S5]) instead of a separate edit screen; same fields as edit-recipe-mobile.
+[A2]  Results column updates live as inputs change (< 100 ms, NFR-003).
+[A3]  Baker's % column for ingredients = ingredient / total flour (added water 246/439 = 56.0%).
+[A4]  [edit] links open the adjust-ratios panel (desktop: side panel over results).
+[A5]  Settings [*] opens units (g/oz) and rounding (whole / 1 decimal).
+
+FLOW HOOKS
+- F1 Read ratios:   open -> calculator -> choose Opt A/B/C
+- F2 Scale batch:   [S2] loaves / target dough -> [S3] updates
+- F3 Adjust ratios: [edit] or [Adjust ratios] -> adjust-ratios panel -> [Apply]
+- F5 Save/reuse:    [Save as new recipe] / [Recipes]
+- Edit blend:       [Button: Edit blend shares] -> blend editor (same as edit-recipe [S3])

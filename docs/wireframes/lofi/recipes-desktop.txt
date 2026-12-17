@@ -1,0 +1,21 @@
+RECIPES - DESKTOP (saved recipes list, FR-010)
+
++------------------------------------------------------------------------------------------------+
+| [*] Baking Calculator      [ Sourdough | General ]        [Button: Recipes] [Button: (*)]      |
++------------------------------------------------------------------------------------------------+
+| [Input: Search recipes... ]                                   [Button: + New recipe  v]        |
++------------------------------------------------------------------------------------------------+
+| Name                            Type        Base          Last edited     Actions              |
+| Sourdough OG (built-in)         Sourdough   761 g/loaf    -               [Open]               |
+| Sourdough OG - 4 loaves         Sourdough   761 g/loaf    Dec 17      [Open] [Rename] [Delete] |
+| General: (saved recipe)         General     12 cookies    Dec 15      [Open] [Rename] [Delete] |
++------------------------------------------------------------------------------------------------+
+
+EMPTY STATE: "No saved recipes yet. Save a recipe from the calculator to find it here." + [Button: + New recipe]
+DELETE CONFIRM: dialog "Delete '<name>'? This can't be undone." [Cancel] [Delete]
+
+ANNOTATIONS
+[A1]  Table layout; same actions as mobile [...] menu, shown inline.
+
+FLOW HOOKS
+- F5: [Recipes] -> [Open] -> calculator / general-recipe

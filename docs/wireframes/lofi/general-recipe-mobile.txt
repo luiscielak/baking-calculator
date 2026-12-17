@@ -1,0 +1,67 @@
+GENERAL RECIPE - MOBILE (other baked goods)
+Example recipe is illustrative placeholder data, not one of Luis's recipes.
+State shown: scale by yield, 12 -> 18
+
++--------------------------------------+
+| [*] Baking Calculator   [Button: (*)]|
++--------------------------------------+
+|  Sourdough  | [General]              |
++--------------------------------------+
+| [S1] RECIPE                          |
+| [Select: New general recipe  v]      |
+| Name  [Input: Recipe name ]          |
+| Base yield [Input:12] [Input:cookies]|
++--------------------------------------+
+| [S2] INGREDIENTS                     |
+| Name              Amount     Flour?  |
+| [Input: Butter ] [Input: 100] g [ ]  |
+| [Input: Sugar  ] [Input: 80 ] g [ ]  |
+| [Input: Flour  ] [Input: 150] g [x]  |  [A1]
+| [Input: Egg    ] [Input: 50 ] g [ ]  |
+| [Button: + Add ingredient]           |
+| Total weight                380 g    |
++--------------------------------------+
+| [S3] SCALE BY                        |
+| (o) Yield    [Input: 18 ] cookies    |  [A2]
+| ( ) Target total weight [Input: ] g  |
+| ( ) Limiting ingredient              |
+|     [Select: Butter v] [Input: ] g   |
+| Factor x1.50                         |
++--------------------------------------+
+| [S4] SCALED                          |
+| Butter                   150 g       |
+| Sugar                    120 g       |
+| Flour                    225 g 100 % |  [A3]
+| Egg                       75 g  33 % |
+| Total weight             570 g       |
++--------------------------------------+
+| [Button: Save recipe]                |
++--------------------------------------+
+| [Recipes]   [Calculator]  [General]  |
++--------------------------------------+
+
+VARIANT - EMPTY STATE
++--------------------------------------+
+| [S2] INGREDIENTS                     |
+| No ingredients yet.                  |
+| [Button: + Add ingredient]           |
+| [S4] SCALED                          |
+| Add ingredients to see scaled        |
+| amounts.                             |
++--------------------------------------+
+
+VARIANT - ERROR STATE (limiting ingredient)
+| (o) Limiting ingredient              |
+|     [Select: Butter v] [Input: 0 ] g |
+| ! Amount must be above 0.            |
+| [S4] SCALED  shows "-"               |
+
+ANNOTATIONS
+[A1]  "Flour?" marks the flour base for baker's % (FR-009); multiple flours are summed.
+[A2]  Scale-by choice (FR-008): factor = new yield / base yield, target weight / base total, or available / recipe amount of limiting ingredient.
+[A3]  Baker's % column appears only when a flour base is marked.
+[A4]  Units: grams or ounces only in MVP (decision D3).
+
+FLOW HOOKS
+- F4 Scale other bakes: mode switch [General] -> enter ingredients + base yield -> choose scale-by -> [S4]
+- F5 Save: [Save recipe] -> save sheet -> recipes

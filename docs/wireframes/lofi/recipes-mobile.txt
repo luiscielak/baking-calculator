@@ -1,0 +1,47 @@
+RECIPES - MOBILE (saved recipes list, FR-010)
+
++--------------------------------------+
+| [<] Calculator      Recipes          |
++--------------------------------------+
+| [Input: Search recipes...        [*]]|
++--------------------------------------+
+| [S1] BUILT-IN                        |
+| Sourdough OG                         |
+|   A Bread | B +einkorn | C +AP       |
+|   761 g / loaf            [Open]     |
++--------------------------------------+
+| [S2] SAVED                           |
+| Sourdough OG - 4 loaves              |
+|   edited Dec 17        [...]  [Open] |  [A1]
+| General: (saved recipe)              |
+|   edited Dec 15        [...]  [Open] |
++--------------------------------------+
+| [Button: + New sourdough recipe]     |
+| [Button: + New general recipe]       |
++--------------------------------------+
+
+[...] MENU: [Rename] [Duplicate] [Delete]
+
+VARIANT - EMPTY STATE (no saved recipes yet)
++--------------------------------------+
+| [S2] SAVED                           |
+| No saved recipes yet.                |
+| Save a recipe from the calculator    |
+| to find it here.                     |
+| [Button: + New sourdough recipe]     |
++--------------------------------------+
+
+VARIANT - DELETE CONFIRM
++--------------------------------------+
+| Delete "Sourdough OG - 4 loaves"?    |
+| This can't be undone.                |
+| [Button: Cancel]  [Button: Delete]   |
++--------------------------------------+
+
+ANNOTATIONS
+[A1]  Built-in Sourdough OG can't be deleted or renamed.
+[A2]  Saved locally on the device only (NFR-007).
+
+FLOW HOOKS
+- F5 Save/reuse: recipes -> [Open] -> calculator or general-recipe with that recipe loaded
+- recipes -> [...] -> Rename / Duplicate / Delete (confirm)

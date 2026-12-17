@@ -1,0 +1,27 @@
+ADJUST RATIOS - DESKTOP (side panel over results column)
+
++--------------------------------------------------------------------------------+
+| Adjust ratios                                                           [x]    |
++--------------------------------------------------------------------------------+
+| [S1] RATIOS                              | [S3] PREVIEW                        |
+| True hydration                           |                Before     After     |
+| [-] [Input: 75.0 ] % [+]   [*]           | Water           246 g     259 g [*] |
+| Salt                                     | Sea salt         12 g      12 g     |
+| [-] [Input: 2.7  ] % [+]                 | Starter         128 g     125 g [*] |
+| Starter (inoculation)                    | Bread flour     375 g     366 g [*] |
+| [-] [Input: 29.2 ] % [+]                 | Total dough     761 g     761 g     |
+| Basis: [x] Include starter               |                                     |
+|                                          |                                     |
+| [S2] KEEP CONSTANT                       |                                     |
+| (o) Total dough weight (761 g)           |                                     |
+| ( ) Loaf count (1 loaf)                  |                                     |
++--------------------------------------------------------------------------------+
+| [Button: Reset]                                       [Button: Apply]          |
++--------------------------------------------------------------------------------+
+
+ANNOTATIONS
+[A1]  Same behavior as mobile; panel keeps the calculator visible behind it.
+[A2]  [*] marks changed values.
+
+FLOW HOOKS
+- F3: calculator-desktop -> [edit] / [Adjust ratios] -> panel -> [Apply]

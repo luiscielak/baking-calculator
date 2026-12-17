@@ -1,0 +1,29 @@
+GENERAL RECIPE - DESKTOP
+Example recipe is illustrative placeholder data.
+
++------------------------------------------------------------------------------------------------+
+| [*] Baking Calculator      [ Sourdough | General ]        [Button: Recipes] [Button: (*)]      |
++------------------------------------------------------------------------------------------------+
+| [S1] RECIPE + [S2] INGREDIENTS                  | [S3] SCALE BY + [S4] SCALED                  |
+| Name [Input: Recipe name ]                      | (o) Yield   [Input: 18 ] cookies             |
+| Base yield [Input: 12 ] [Input: cookies ]       | ( ) Target total weight [Input:    ] g       |
+|                                                 | ( ) Limiting ingredient                      |
+| Ingredient          Amount      Flour base      |     [Select: Butter v]  [Input:    ] g       |
+| [Input: Butter ]    [Input: 100] g   [ ]        | Factor x1.50                                 |
+| [Input: Sugar  ]    [Input: 80 ] g   [ ]        | -------------------------------------------  |
+| [Input: Flour  ]    [Input: 150] g   [x]        | Ingredient       Scaled       Baker's %      |
+| [Input: Egg    ]    [Input: 50 ] g   [ ]        | Butter           150 g         66.7 %        |
+| [Button: + Add ingredient]                      | Sugar            120 g         53.3 %        |
+| ----------------------------------------------  | Flour            225 g        100.0 %        |
+| Total weight                        380 g       | Egg               75 g         33.3 %        |
+|                                                 | Total weight     570 g                       |
++------------------------------------------------------------------------------------------------+
+| [Button: Clear]                                                          [Button: Save recipe] |
++------------------------------------------------------------------------------------------------+
+
+ANNOTATIONS
+[A1]  Two columns: entry left, scaling + results right.
+[A2]  Empty/error states mirror general-recipe-mobile variants.
+
+FLOW HOOKS
+- F4: General mode -> fill left column -> choose scale-by on right -> results
