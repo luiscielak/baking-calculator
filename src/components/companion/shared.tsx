@@ -6,7 +6,7 @@ import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
 import { SOURDOUGH_OG_ID } from "@/lib/recipes";
 import { formatLoaves } from "@/lib/format";
-import { g, type OvernightFeed, type RampDay } from "@/lib/starter";
+import { g, rampWhen, type OvernightFeed, type RampDay } from "@/lib/starter";
 import { cn } from "@/lib/utils";
 
 export const MAX_LOAVES = 99;
@@ -203,10 +203,10 @@ export function FeedResult({ feed, testId }: { feed: OvernightFeed; testId?: str
 export function RampTable({ days, highlightDay }: { days: RampDay[]; highlightDay?: number }) {
   return (
     <table className="w-full table-fixed text-left text-[15px]">
-      <caption className="sr-only">Daily no-discard 1:1:1 starter feedings in grams</caption>
+      <caption className="sr-only">No-discard 1:1:1 starter feedings over about a week, in grams</caption>
       <thead>
         <tr className="border-b border-hairline text-xs text-secondary-text">
-          <th scope="col" className="w-[19%] py-2 pr-1 font-medium">Day</th>
+          <th scope="col" className="w-[22%] py-2 pr-1 font-medium">When</th>
           <th scope="col" className="px-1 py-2 text-right font-medium">Starter</th>
           <th scope="col" className="px-1 py-2 text-right font-medium">Water</th>
           <th scope="col" className="px-1 py-2 text-right font-medium">Rye flour</th>
@@ -216,7 +216,7 @@ export function RampTable({ days, highlightDay }: { days: RampDay[]; highlightDa
       <tbody>
         {days.map((day) => (
           <tr key={day.day} className={cn("border-b border-hairline last:border-b-0", highlightDay === day.day && "bg-brand-soft")}>
-            <th scope="row" className="py-3 pr-1 font-medium whitespace-nowrap">Day {day.day}</th>
+            <th scope="row" className="py-3 pr-1 font-medium whitespace-nowrap">{rampWhen(day.day)}</th>
             <td className="num px-1 py-3 text-right break-words">{number(day.starter)}</td>
             <td className="num px-1 py-3 text-right break-words">{number(day.water)}</td>
             <td className="num px-1 py-3 text-right break-words">{number(day.flour)}</td>

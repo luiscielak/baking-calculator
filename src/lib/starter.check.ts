@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dehydratedRamp, guideTarget, overnightFeed } from "./starter";
+import { dehydratedRamp, guideTarget, overnightFeed, rampWhen } from "./starter";
 
 test("overnight feeds match the starter guide cheat sheet", () => {
   assert.deepEqual(overnightFeed(guideTarget(1)), {
@@ -29,4 +29,8 @@ test("dehydrated ramp triples daily and stops when there is enough", () => {
   assert.deepEqual(dehydratedRamp(384)!.map((day) => day.total), [15, 45, 135, 405]);
   assert.deepEqual(dehydratedRamp(512)!.map((day) => day.total), [15, 45, 135, 405, 1215]);
   assert.equal(dehydratedRamp(0), null);
+});
+
+test("dehydrated ramp steps are paced across about a week", () => {
+  assert.deepEqual([1, 2, 3, 4, 5].map(rampWhen), ["Days 1–2", "Days 3–4", "Days 5–6", "Day 7+", "Day 7+"]);
 });

@@ -6,7 +6,7 @@ import { viewSourdough } from "@/lib/calc";
 import { selectCompanionTab } from "@/lib/companion-tabs";
 import { formatLoaves, formatWeight } from "@/lib/format";
 import { baker } from "@/lib/store";
-import { dehydratedRamp, g, loafText, overnightFeed } from "@/lib/starter";
+import { dehydratedRamp, g, loafText, overnightFeed, rampWhen } from "@/lib/starter";
 import { useBaker } from "@/lib/use-baker";
 import { cn } from "@/lib/utils";
 import { Card, FeedResult, LoafPicker, RampTable } from "./shared";
@@ -107,10 +107,10 @@ export function CalculatorFeed() {
                 </p>
                 {ramp && last ? (
                   <>
-                    <p className="mb-1 text-xs text-secondary-text">All amounts in grams. Day 1 starts with dehydrated starter.</p>
+                    <p className="mb-1 text-xs text-secondary-text">All amounts in grams. Days 1–2 start with dehydrated starter.</p>
                     <RampTable days={ramp} highlightDay={last.day} />
                     <p className="mt-3 text-[15px] leading-relaxed text-secondary-text">
-                      Day {last.day} yields <strong className="text-foreground">{g(last.total)}</strong>, enough for {loafText(session.loaves)} ({g(target)} needed).
+                      {rampWhen(last.day)} yields <strong className="text-foreground">{g(last.total)}</strong>, enough for {loafText(session.loaves)} ({g(target)} needed).
                       {last.total - target >= 0.05 ? <> {g(last.total - target)} left over.</> : null}
                     </p>
                   </>

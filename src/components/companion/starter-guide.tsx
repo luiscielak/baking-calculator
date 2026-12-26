@@ -6,11 +6,36 @@ import { selectCompanionTab } from "@/lib/companion-tabs";
 import { g, guideTarget, loafText, overnightFeed, rampDay } from "@/lib/starter";
 import { Card, FeedResult, LoafPicker, RecommendedFlours, SectionIntro, useCompanionLoaves } from "./shared";
 
-const DAYS = [1, 2, 3, 4].map(rampDay);
-const NOTES: Record<number, string> = {
-  3: "Enough for 1 loaf.",
-  4: "Optional, for bigger bakes. Enough for 3 loaves.",
-};
+const STEPS = [
+  {
+    step: 1,
+    when: "Days 1–2",
+    badge: "1–2",
+    title: "Rehydrate & wake up",
+    note: "Let it soak and rest 24–48 hrs until you see first bubbles.",
+  },
+  {
+    step: 2,
+    when: "Days 3–4",
+    badge: "3–4",
+    title: "Build volume",
+    note: "Wait 24 hrs (or until bubbly and rising) before stepping up.",
+  },
+  {
+    step: 3,
+    when: "Days 5–6",
+    badge: "5–6",
+    title: "Reach 1-loaf size",
+    note: "Enough for 1 loaf. Check for ripe cues: doubled, domed, and bubbly in 4–6 hrs.",
+  },
+  {
+    step: 4,
+    when: "Day 7+",
+    badge: "7+",
+    title: "Ripen or scale up",
+    note: "Still sluggish? Split into smaller jars and keep feeding 1:1:1 daily until it reliably doubles. Ready for a bigger bake? Feed 135 g + 135 g + 135 g = 405 g (3 loaves).",
+  },
+].map((item) => ({ ...item, feed: rampDay(item.step) }));
 
 export function StarterGuide() {
   const [loaves, setLoaves] = useCompanionLoaves();
@@ -20,7 +45,7 @@ export function StarterGuide() {
   return (
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-16">
       <SectionIntro eyebrow="From dehydrated rye starter" title="No-discard starter guide">
-        Start with 5 g of dehydrated rye starter. Feed once a day with equal parts starter, water, and rye flour.
+        Start with 5 g of dehydrated rye starter. Building it up takes about a week. Feed 1:1:1 with equal parts starter, water, and rye flour, and give each step a day or two.
       </SectionIntro>
       <StarterPhoto />
 
@@ -29,25 +54,25 @@ export function StarterGuide() {
           <Card aria-labelledby="ramp-heading">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="micro mb-1">Daily feeding</p>
+                <p className="micro mb-1">About a week · no discard</p>
                 <h2 id="ramp-heading" className="serif-title text-[28px]">No-discard 1:1:1 ramp</h2>
               </div>
             </div>
             <ol className="mt-4">
-              {DAYS.map((day) => (
-                <li key={day.day} className="flex gap-3 border-b border-hairline py-4 last:border-b-0 last:pb-0">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-brand-soft font-semibold text-[var(--brand-soft-foreground)]" aria-hidden="true">
-                    {day.day}
+              {STEPS.map(({ step, when, badge, title, note, feed }) => (
+                <li key={step} className="flex gap-3 border-b border-hairline py-4 last:border-b-0 last:pb-0">
+                  <span className="num grid h-9 min-w-9 shrink-0 place-items-center rounded-full bg-brand-soft px-1.5 text-sm font-semibold text-[var(--brand-soft-foreground)]" aria-hidden="true">
+                    {badge}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                      <h3 className="font-semibold">Day {day.day}{day.day === 4 ? <span className="ml-1.5 text-sm font-normal text-secondary-text">optional</span> : null}</h3>
-                      <p className="num font-semibold">{g(day.total)} <span className="text-sm font-normal text-secondary-text">total</span></p>
+                      <h3 className="font-semibold">{when} · {title}</h3>
+                      <p className="num font-semibold">{g(feed.total)} <span className="text-sm font-normal text-secondary-text">total</span></p>
                     </div>
                     <p className="num mt-1 text-[15px] leading-relaxed text-secondary-text">
-                      {g(day.starter)} {day.day === 1 ? "dehydrated starter" : "starter"} + {g(day.water)} water + {g(day.flour)} rye flour
+                      {g(feed.starter)} {step === 1 ? "dehydrated starter" : "starter"} + {g(feed.water)} water + {g(feed.flour)} rye flour
                     </p>
-                    {day.day >= 3 ? <p className="mt-1 text-sm font-medium text-[var(--brand-soft-foreground)]">{NOTES[day.day]}</p> : null}
+                    <p className="mt-1 text-sm font-medium text-[var(--brand-soft-foreground)]">{note}</p>
                   </div>
                 </li>
               ))}
