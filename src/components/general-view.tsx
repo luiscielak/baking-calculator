@@ -42,7 +42,7 @@ export function GeneralView() {
               { id: "general", label: "General" },
             ]}
             onChange={(id) => {
-              if (id === "sourdough") router.push("/");
+              if (id === "sourdough") router.push("/#calculator");
             }}
           />
         </div>

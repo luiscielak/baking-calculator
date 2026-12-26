@@ -25,6 +25,7 @@ import { RecipeFields } from "@/components/recipe-fields";
 import { AdjustRatios } from "@/components/adjust-ratios";
 import { Overlay } from "@/components/overlay";
 import { cn } from "@/lib/utils";
+import { CalculatorFeed, JumpToFeed } from "@/components/companion/calculator-feed";
 
 type Focus = "hydration" | "salt" | "starter" | "all";
 
@@ -49,7 +50,7 @@ export function SourdoughView() {
 
   return (
     <>
-      <div className="mx-auto max-w-[640px] px-5 pt-2 pb-44 lg:hidden">
+      <div className="mx-auto max-w-[640px] px-5 pt-2 pb-5 lg:hidden">
         <TextTabs
           label="Recipe mode"
           value="sourdough"
@@ -72,7 +73,7 @@ export function SourdoughView() {
                 onSelect={(id) => baker.loadSourdough(id)}
               />
             </div>
-            <button type="button" className="mt-2 min-h-11 shrink-0 underline underline-offset-4" onClick={save}>
+            <button type="button" className="mt-2 min-h-11 min-w-11 shrink-0 underline underline-offset-4" onClick={save}>
               Save
             </button>
           </div>
@@ -91,6 +92,7 @@ export function SourdoughView() {
           </div>
         ) : null}
         <ScaleRow session={session} settings={app.settings} />
+        <div className="pt-4"><JumpToFeed /></div>
         <section className="pt-4">
           <div className="mb-1 flex items-baseline justify-between">
             <Micro>Ingredients</Micro>
@@ -153,6 +155,7 @@ export function SourdoughView() {
             <div className="mt-2 border-t border-hairline pt-4">
               <Micro className="mb-3">Scale</Micro>
               <ScaleRow session={session} settings={app.settings} />
+              <div className="mt-4"><JumpToFeed /></div>
             </div>
             <div className="mt-2 border-t border-hairline pt-4">
               <Micro className="mb-1">Recipe ingredients (base, {formatLoafCount(session.baseLoaves)}) · inline editing</Micro>
@@ -198,6 +201,7 @@ export function SourdoughView() {
         </div>
       </div>
 
+      <CalculatorFeed />
       <SummaryBar
         model={model}
         session={session}

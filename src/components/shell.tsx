@@ -7,6 +7,8 @@ import { Check, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup, SwitchControl, TextTabs } from "@/components/controls";
 import { Overlay } from "@/components/overlay";
+import { CompanionTabs } from "@/components/companion/tabs";
+import { notifyTabChange, selectCompanionTab, useCompanionTab } from "@/lib/companion-tabs";
 import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
 import { cn } from "@/lib/utils";
@@ -20,7 +22,7 @@ function Logo({ className }: { className?: string }) {
       )}
       aria-hidden="true"
     >
-      B
+      S
     </span>
   );
 }
@@ -29,6 +31,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const app = useBaker();
+  const companionTab = useCompanionTab();
+
+  useEffect(() => {
+    notifyTabChange();
+  }, [pathname]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [toastPaused, setToastPaused] = useState(false);
 
@@ -62,22 +69,38 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh bg-background text-foreground">
       <a
         href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          const main = document.getElementById("main");
+          main?.setAttribute("tabindex", "-1");
+          main?.focus();
+        }}
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
       <header
         className={cn(
-          "sticky top-0 z-30 border-b border-transparent bg-background/95 backdrop-blur",
+          "sticky top-0 z-30 border-b border-transparent bg-background",
           hideMobileHeader && "hidden lg:block",
         )}
       >
         <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-4 px-5 lg:px-8">
-          <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+          <Link
+            href="/"
+            className="flex min-h-11 items-center gap-2 font-semibold tracking-tight"
+            onClick={(event) => {
+              if (pathname === "/" && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                event.preventDefault();
+                selectCompanionTab("starter");
+                window.scrollTo({ top: 0 });
+              }
+            }}
+          >
             <Logo />
-            <span>Baking Calculator</span>
+            <span>Sourdough OG</span>
           </Link>
-          <div className="hidden lg:block">
+          <div className={cn("hidden lg:block", pathname === "/" && companionTab !== "calculator" && "lg:hidden")}>
             <TextTabs
               label="Recipe mode"
               value={mode}
@@ -85,10 +108,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 { id: "sourdough", label: "Sourdough" },
                 { id: "general", label: "General" },
               ]}
-              onChange={(id) => router.push(id === "general" ? "/general" : "/")}
+              onChange={(id) => {
+                if (id === "general") router.push("/general");
+                else if (pathname === "/") selectCompanionTab("calculator");
+                else router.push("/#calculator");
+              }}
             />
           </div>
           <div className="ml-auto flex items-center gap-2">
+            {pathname === "/" && companionTab !== "calculator" ? (
+              <Button variant="ghost" className="hidden lg:inline-flex" render={<Link href="/general" />}>
+                General recipes
+              </Button>
+            ) : null}
             <Button
               variant={pathname === "/recipes" ? "secondary" : "outline"}
               className="hidden lg:inline-flex"
@@ -106,6 +138,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </div>
+        {pathname === "/" ? <CompanionTabs /> : null}
       </header>
       <div id="main">{children}</div>
       {showBottomNav ? (
@@ -115,7 +148,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         >
           <div className="grid h-14 grid-cols-3">
             <NavItem href="/recipes" current={pathname === "/recipes"} label="Recipes" />
-            <NavItem href="/" current={pathname === "/" || pathname === "/edit"} label="Calculator" />
+            <NavItem href="/#calculator" current={(pathname === "/" && companionTab === "calculator") || pathname === "/edit"} label="Calculator" />
             <NavItem href="/general" current={pathname.startsWith("/general")} label="General" />
           </div>
         </nav>
@@ -146,9 +179,20 @@ export function Shell({ children }: { children: React.ReactNode }) {
 }
 
 function NavItem({ href, current, label }: { href: string; current: boolean; label: string }) {
+  const pathname = usePathname();
   return (
     <Link
       href={href}
+      onClick={(event) => {
+        if (
+          pathname === "/" &&
+          href === "/#calculator" &&
+          !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+        ) {
+          event.preventDefault();
+          selectCompanionTab("calculator");
+        }
+      }}
       aria-current={current ? "page" : undefined}
       className={cn(
         "flex flex-col items-center justify-center gap-1 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)]",

@@ -30,7 +30,7 @@ export function RecipesView() {
   function open(recipe: Recipe) {
     if (recipe.kind === "sourdough") {
       baker.loadSourdough(recipe.id);
-      router.push("/");
+      router.push("/#calculator");
     } else {
       baker.loadGeneral(recipe.id);
       router.push("/general");
@@ -40,7 +40,7 @@ export function RecipesView() {
   return (
     <div className="mx-auto max-w-[1100px] px-5 pt-2 pb-28 lg:px-8 lg:pt-8">
       <div className="mb-4 flex items-center gap-3 lg:hidden">
-        <Link href="/" className="grid size-11 place-items-center rounded-full hover:bg-muted" aria-label="Back">
+        <Link href="/#calculator" className="grid size-11 place-items-center rounded-full hover:bg-muted" aria-label="Back">
           ‹
         </Link>
         <h1 className="serif-title text-[32px]">Recipes</h1>
@@ -56,7 +56,7 @@ export function RecipesView() {
               onClick={() => {
                 baker.loadSourdough("sourdough-og");
                 baker.dismissCorrupt();
-                router.push("/");
+                router.push("/#calculator");
               }}
             >
               Open Sourdough OG
@@ -82,7 +82,7 @@ export function RecipesView() {
       </p>
       <div className="mt-6 hidden lg:block">
         <div className="mb-3 flex justify-end gap-2">
-          <Button variant="outline" onClick={() => { baker.newSourdough(); router.push("/"); }}>
+          <Button variant="outline" onClick={() => { baker.newSourdough(); router.push("/#calculator"); }}>
             + New sourdough
           </Button>
           <Button variant="outline" onClick={() => { baker.newGeneral(); router.push("/general"); }}>
@@ -179,7 +179,7 @@ export function RecipesView() {
           )}
         </section>
         <div className="grid gap-2">
-          <Button variant="outline" onClick={() => { baker.newSourdough(); router.push("/"); }}>
+          <Button variant="outline" onClick={() => { baker.newSourdough(); router.push("/#calculator"); }}>
             + New sourdough recipe
           </Button>
           <Button variant="outline" onClick={() => { baker.newGeneral(); router.push("/general"); }}>

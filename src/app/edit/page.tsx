@@ -35,12 +35,12 @@ export default function EditPage() {
       return;
     }
     baker.commitEdit();
-    router.push("/");
+    router.push("/#calculator");
   }
 
   function cancel() {
     baker.restoreEditBaseline();
-    router.push("/");
+    router.push("/#calculator");
   }
 
   const total = view && view.ok ? view.base.totalDough : null;
