@@ -196,10 +196,12 @@ export function SwitchControl({
   checked,
   onCheckedChange,
   label,
+  describedBy,
 }: {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   label: string;
+  describedBy?: string;
 }) {
   return (
     <button
@@ -207,6 +209,7 @@ export function SwitchControl({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      aria-describedby={describedBy}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
         "relative inline-flex h-11 w-14 items-center rounded-full px-1",

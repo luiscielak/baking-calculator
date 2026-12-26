@@ -11,7 +11,7 @@ import { SOURDOUGH_OG_ID } from "@/lib/recipes";
 import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
 import type { FlourOptionId } from "@/lib/types";
-import { g, loafText } from "@/lib/starter";
+import { g, loafText, OG_STARTER_PER_LOAF } from "@/lib/starter";
 import { portionWeight } from "@/lib/portions";
 import { cn } from "@/lib/utils";
 import { Card, LoafPicker, RecommendedFlours, useCompanionLoaves } from "./shared";
@@ -97,7 +97,7 @@ function SourdoughRecipe({ switcher }: { switcher: React.ReactNode }) {
   const ingredients = [
     { name: "Water", grams: 246 },
     { name: "Sea salt", grams: 12 },
-    { name: "Active starter", detail: "100% hydration", grams: 128 },
+    { name: "Active starter", detail: "100% hydration", grams: OG_STARTER_PER_LOAF },
     ...selected.flours,
   ];
   const total = ingredients.reduce((sum, item) => sum + item.grams, 0) * loaves;
