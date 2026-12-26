@@ -153,8 +153,7 @@ export function RecommendedFlours({ compact = false }: { compact?: boolean }) {
       <div className="flex items-start gap-2">
         <Wheat className="mt-1 size-4 shrink-0 text-[var(--brand-soft-foreground)]" aria-hidden="true" />
         <div>
-          <h2 className="font-semibold">Recommended flours</h2>
-          <p className="text-sm text-secondary-text">Optional — just what I use.</p>
+          <h2 className="font-semibold">Recommended flours <span className="font-normal text-secondary-text">(optional)</span></h2>
         </div>
       </div>
       <dl className={cn("mt-3 text-[15px]", compact ? "space-y-1.5" : "space-y-2")}>
@@ -194,7 +193,7 @@ export function FeedResult({ feed, testId }: { feed: OvernightFeed; testId?: str
         <strong className="num text-xl">{g(feed.total)}</strong>
       </div>
       <p className="pt-3 text-[15px] leading-relaxed text-secondary-text">
-        Use <strong className="text-foreground">{g(feed.target)}</strong> for your dough and leave{" "}
+        Use <strong className="text-foreground">{g(feed.target)}</strong> for the dough and leave{" "}
         <strong className="text-foreground">{g(feed.reserve)}</strong> in the jar for next time.
       </p>
     </div>

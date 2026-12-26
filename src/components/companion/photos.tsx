@@ -11,14 +11,13 @@ export function StarterPhoto() {
     <figure className="mb-5 flex items-center gap-4 overflow-hidden rounded-2xl border border-hairline bg-card p-2 lg:mb-7 lg:p-3">
       <Image
         src={starter}
-        alt="Rye sourdough starter with small bubbles in a glass jar marked with a rubber band"
+        alt="Rye sourdough starter with small bubbles in a glass jar"
         unoptimized
         className="h-28 w-28 shrink-0 rounded-xl object-cover object-[center_75%] lg:h-40 lg:w-40"
       />
       <figcaption className="min-w-0 pr-2">
-        <p className="micro mb-1">From my kitchen</p>
-        <p className="serif-title text-xl lg:text-2xl">A little starter goes a long way.</p>
-        <p className="mt-1 text-sm leading-relaxed text-secondary-text">My rye starter, with a rubber band to keep an eye on its rise.</p>
+        <p className="serif-title text-xl lg:text-2xl">Rye starter</p>
+        <p className="mt-1 text-sm leading-relaxed text-secondary-text">Mark the level after each feeding to track the rise.</p>
       </figcaption>
     </figure>
   );
@@ -38,16 +37,15 @@ export function RecipeLoafPhoto() {
 }
 
 const PROCESS = [
-  { src: dough, alt: "Sourdough folded into a smooth, tight ball on the counter", caption: "Folded into a tight ball" },
-  { src: banneton, alt: "Floured sourdough resting seam-side up in a banneton", caption: "Resting in the banneton" },
-  { src: crumb, alt: "Sliced sourdough showing an airy, open crumb", caption: "Cut open to see the crumb" },
+  { src: dough, alt: "Sourdough folded into a smooth, tight ball on the counter", caption: "Folded dough" },
+  { src: banneton, alt: "Floured sourdough resting seam-side up in a banneton", caption: "Proofing in a banneton" },
+  { src: crumb, alt: "Sliced sourdough showing an airy, open crumb", caption: "Sliced loaf" },
 ];
 
 export function RecipePhotoGallery() {
   return (
     <section aria-labelledby="recipe-photos-heading" className="mt-6 lg:mt-10">
-      <p className="micro mb-1">From my kitchen</p>
-      <h2 id="recipe-photos-heading" className="serif-title mb-4 text-[28px]">From dough to first slice</h2>
+      <h2 id="recipe-photos-heading" className="serif-title mb-4 text-[28px]">Dough, proofing, and crumb</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
         {PROCESS.map((photo, index) => (
           <figure key={photo.caption} className={cn("min-w-0 overflow-hidden rounded-2xl border border-hairline bg-card", index === 2 && "col-span-2 lg:col-span-1")}>

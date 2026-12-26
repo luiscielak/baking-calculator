@@ -19,7 +19,7 @@ const themeBoot = `(function(){try{var raw=localStorage.getItem("bc-v1");var the
 
 export const metadata: Metadata = {
   title: "Sourdough OG",
-  description: "A friendly sourdough companion: wake up your starter, bake Sourdough OG, and scale your next loaf.",
+  description: "Sourdough starter guide, Sourdough OG recipe, and baking calculator.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

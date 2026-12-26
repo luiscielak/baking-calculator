@@ -84,9 +84,9 @@ export function RecipeGuide() {
           </div>
           <div className="mt-6 mb-5 flex items-center justify-between gap-4 lg:mb-7">
             <div className="min-w-0 flex-1">
-              <p className="micro mb-2 !text-[var(--brand-soft-foreground)]">The house loaf</p>
+              <p className="micro mb-2 !text-[var(--brand-soft-foreground)]">Recipe</p>
               <h1 className="serif-title text-[32px] whitespace-nowrap lg:text-[48px]">Sourdough OG</h1>
-              <p className="mt-2 text-base leading-relaxed text-secondary-text">My everyday loaf, start to finish.</p>
+              <p className="mt-2 text-base leading-relaxed text-secondary-text">Everyday sourdough loaf, start to finish.</p>
             </div>
             <RecipeLoafPhoto />
           </div>
@@ -117,7 +117,7 @@ export function RecipeGuide() {
             </div>
             {option === "C" ? (
               <p className="mt-3 text-sm leading-relaxed text-secondary-text">
-                As written, Opt C makes 756 g per loaf. The Calculator uses {g(155 * loaves)} bread flour for this batch (155 g per loaf) to bring it to 761 g per loaf.
+                Opt C makes 756 g per loaf. The Calculator uses 155 g bread flour per loaf ({g(155 * loaves)} for this batch), for 761 g dough per loaf.
               </p>
             ) : null}
             <button

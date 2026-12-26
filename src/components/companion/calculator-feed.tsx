@@ -41,12 +41,12 @@ export function CalculatorFeed() {
       <Card id="calculator-starter-feed" aria-labelledby="calculator-feed-heading" className="scroll-mt-36 lg:mt-6">
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
           <div className="min-w-0">
-            <p className="micro mb-1 !text-[var(--brand-soft-foreground)]">Plan your starter</p>
+            <p className="micro mb-1 !text-[var(--brand-soft-foreground)]">Starter feed</p>
             <h2 id="calculator-feed-heading" className="serif-title text-[30px] lg:text-[36px]">
-              I want {formatLoaves(session.loaves)} {session.loaves === 1 ? "loaf" : "loaves"} tomorrow morning
+              {formatLoaves(session.loaves)} {session.loaves === 1 ? "loaf" : "loaves"} for tomorrow morning
             </h2>
             <p className="mt-3 mb-5 leading-relaxed text-secondary-text">
-              Synced with your calculator&apos;s loaf count and target dough weight for {session.name || "this recipe"}.
+              Synced with the loaf count and target dough weight for {session.name || "this recipe"}.
             </p>
             <LoafPicker
               label="Loaves tomorrow"
@@ -87,7 +87,7 @@ export function CalculatorFeed() {
             </div>
 
             {!valid ? (
-              <p className="leading-relaxed text-secondary-text">Fix the calculator&apos;s ingredients or scaling to plan your starter feed.</p>
+              <p className="leading-relaxed text-secondary-text">Fix the calculator&apos;s ingredients or scaling to see the starter feed.</p>
             ) : target <= 0 ? (
               <p className="leading-relaxed text-secondary-text">This recipe doesn&apos;t use any starter. Add starter in the calculator to plan a feed.</p>
             ) : mode === "overnight" ? (
@@ -110,8 +110,8 @@ export function CalculatorFeed() {
                     <p className="mb-1 text-xs text-secondary-text">All amounts in grams. Day 1 starts with dehydrated starter.</p>
                     <RampTable days={ramp} highlightDay={last.day} />
                     <p className="mt-3 text-[15px] leading-relaxed text-secondary-text">
-                      Day {last.day} gives you <strong className="text-foreground">{g(last.total)}</strong>, enough for {loafText(session.loaves)} ({g(target)} needed).
-                      {last.total - target >= 0.05 ? <> You&apos;ll have {g(last.total - target)} left over.</> : null}
+                      Day {last.day} yields <strong className="text-foreground">{g(last.total)}</strong>, enough for {loafText(session.loaves)} ({g(target)} needed).
+                      {last.total - target >= 0.05 ? <> {g(last.total - target)} left over.</> : null}
                     </p>
                   </>
                 ) : (
@@ -127,7 +127,7 @@ export function CalculatorFeed() {
               onClick={() => selectCompanionTab("starter")}
               className="mt-3 inline-flex min-h-11 items-center gap-2 font-medium text-[var(--brand-soft-foreground)] underline-offset-4 hover:underline"
             >
-              Open the full starter guide <ArrowRight className="size-4" aria-hidden="true" />
+              View starter guide <ArrowRight className="size-4" aria-hidden="true" />
             </button>
           </div>
         </div>

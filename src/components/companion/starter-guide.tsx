@@ -19,8 +19,8 @@ export function StarterGuide() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-16">
-      <SectionIntro eyebrow="From dehydrated rye starter" title={<>Wake up your starter, <em className="text-[var(--brand)]">no discard.</em></>}>
-        Start with just 5 g of dehydrated rye starter and feed it once a day. Equal parts starter, water, and rye flour — nothing goes down the sink.
+      <SectionIntro eyebrow="From dehydrated rye starter" title="No-discard starter guide">
+        Start with 5 g of dehydrated rye starter. Feed once a day with equal parts starter, water, and rye flour.
       </SectionIntro>
       <StarterPhoto />
 
@@ -62,10 +62,10 @@ export function StarterGuide() {
               ))}
             </ul>
             <p className="mt-4 leading-relaxed text-secondary-text">
-              From dehydrated, it takes about a week to get going. Go by how the starter looks, not just the day count.
+              Dehydrated starter takes about a week to become active. Check these signs before baking.
             </p>
             <p className="mt-2 leading-relaxed text-secondary-text">
-              <strong className="font-semibold text-foreground">Still sluggish or not ripe yet?</strong> Split it into multiple jars and keep feeding 1:1:1 until it&apos;s ready.
+              <strong className="font-semibold text-foreground">Sluggish or not ripe yet?</strong> Split into multiple jars and keep feeding 1:1:1.
             </p>
           </Card>
         </div>
@@ -78,16 +78,16 @@ export function StarterGuide() {
             </div>
             <h2 id="overnight-heading" className="serif-title mt-1 text-[28px]">Overnight 1:5:5 build</h2>
             <p className="mt-2 mb-5 leading-relaxed text-secondary-text">
-              Feed your active starter before bed. It should peak in 10–12 hours, right when you wake up.
+              Feed active starter the night before. It peaks in 10–12 hours.
             </p>
             <LoafPicker label="Overnight loaves" value={loaves} onChange={setLoaves} />
             <div className="mt-5">
-              <p className="mb-3 text-sm text-secondary-text">Tomorrow&apos;s feed for {loafText(loaves)}</p>
+              <p className="mb-3 text-sm text-secondary-text">Feed for {loafText(loaves)}</p>
               {feed ? <FeedResult feed={feed} testId="guide-feed" /> : <p>Enter a valid number of loaves.</p>}
             </div>
 
             <div className="mt-5 border-t border-hairline pt-4">
-              <h3 className="font-semibold">Quick cheat sheet</h3>
+              <h3 className="font-semibold">Cheat sheet</h3>
               <ul className="mt-2">
                 {[1, 2].map((count) => {
                   const example = overnightFeed(guideTarget(count))!;
@@ -114,7 +114,7 @@ export function StarterGuide() {
             onClick={() => selectCompanionTab("recipe")}
             className="flex min-h-12 w-full items-center justify-between rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground hover:bg-[var(--primary-hover)]"
           >
-            Starter&apos;s ready? Bake a loaf
+            Go to the Sourdough OG recipe
             <ArrowRight className="size-4" aria-hidden="true" />
           </button>
         </div>
