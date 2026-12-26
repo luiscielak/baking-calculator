@@ -57,7 +57,7 @@ export function RecipePicker({
           }
         }}
       >
-        <span className="serif-title truncate text-[32px] lg:text-[30px]">{current?.label}</span>
+        <span className={cn("serif-title min-w-0 text-[32px] lg:text-[30px]", value === "pizza-dough-doughguy" ? "py-1 !text-[26px] break-words lg:!text-[30px]" : "truncate")}>{current?.label}</span>
         <ChevronDown className="size-5 shrink-0 text-secondary-text" aria-hidden="true" />
       </button>
       {open ? (

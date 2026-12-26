@@ -4,7 +4,8 @@ import { useState } from "react";
 import { RecipeLoafPhoto, RecipePhotoGallery } from "./photos";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { FlourOptions } from "@/components/controls";
-import { selectCompanionTab } from "@/lib/companion-tabs";
+import { selectCompanionTab, selectPizzaView, useCompanionHash } from "@/lib/companion-tabs";
+import { PizzaRecipe } from "./pizza-recipe";
 import { useRecipeProgress } from "@/lib/recipe-progress";
 import { SOURDOUGH_OG_ID } from "@/lib/recipes";
 import { baker } from "@/lib/store";
@@ -45,6 +46,39 @@ const STEPS = [
 ];
 
 export function RecipeGuide() {
+  const pizza = useCompanionHash() === "pizza";
+  const switcher = (
+    <div role="group" aria-label="Choose recipe" className="mb-5 grid w-full grid-cols-2 gap-1 rounded-full bg-muted p-1 sm:max-w-md lg:mb-7">
+      <button
+        type="button"
+        aria-pressed={!pizza}
+        onClick={() => selectCompanionTab("recipe")}
+        className={cn("min-h-11 rounded-full px-3 text-[15px] font-medium", !pizza ? "bg-thumb font-semibold text-foreground shadow-[var(--shadow-thumb)]" : "text-secondary-text hover:text-foreground")}
+      >
+        Sourdough OG
+      </button>
+      <button
+        type="button"
+        aria-pressed={pizza}
+        onClick={() => selectPizzaView("pizza")}
+        className={cn("min-h-11 rounded-full px-3 text-[15px] font-medium", pizza ? "bg-thumb font-semibold text-foreground shadow-[var(--shadow-thumb)]" : "text-secondary-text hover:text-foreground")}
+      >
+        Pizza Dough
+      </button>
+    </div>
+  );
+  if (pizza) {
+    return (
+      <div className="mx-auto max-w-[1200px] px-5 pt-5 pb-28 lg:px-8 lg:pt-8 lg:pb-16">
+        {switcher}
+        <PizzaRecipe />
+      </div>
+    );
+  }
+  return <SourdoughRecipe switcher={switcher} />;
+}
+
+function SourdoughRecipe({ switcher }: { switcher: React.ReactNode }) {
   const app = useBaker();
   const [loaves, setLoaves] = useCompanionLoaves();
   const [localOption, setLocalOption] = useState<FlourOptionId>("A");
@@ -70,6 +104,7 @@ export function RecipeGuide() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-5 pt-5 pb-28 lg:px-8 lg:pt-8 lg:pb-16">
+      {switcher}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-8">
         <div className="min-w-0">
           <div className="aspect-video w-full overflow-hidden rounded-2xl border border-hairline bg-muted">

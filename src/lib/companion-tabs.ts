@@ -18,6 +18,8 @@ function isTab(value: string | null): value is CompanionTab {
 
 function readTab(): CompanionTab {
   const hash = window.location.hash.replace(/^#/, "");
+  if (hash === "pizza") return "recipe";
+  if (hash === "pizza-calculator") return "calculator";
   if (isTab(hash)) return hash;
   const query = new URLSearchParams(window.location.search).get("tab");
   if (isTab(query)) return query;
@@ -51,4 +53,28 @@ export function selectCompanionTab(tab: CompanionTab) {
   window.history.pushState(null, "", url.pathname + url.search + url.hash);
   notifyTabChange();
   window.scrollTo({ top: 0 });
+}
+
+function readHash() {
+  return window.location.hash.replace(/^#/, "");
+}
+
+export function useCompanionHash() {
+  return useSyncExternalStore(subscribe, readHash, () => "");
+}
+
+export function selectPizzaView(view: "pizza" | "pizza-calculator") {
+  const url = new URL(window.location.href);
+  if (readHash() === view && !url.searchParams.has("tab")) return;
+  url.searchParams.delete("tab");
+  url.hash = view;
+  window.history.pushState(null, "", url.pathname + url.search + url.hash);
+  notifyTabChange();
+  window.scrollTo({ top: 0 });
+}
+
+export function selectMainCompanionTab(tab: CompanionTab) {
+  const hash = readHash();
+  if (readTab() === tab && (hash === "pizza" || hash === "pizza-calculator")) return;
+  selectCompanionTab(tab);
 }

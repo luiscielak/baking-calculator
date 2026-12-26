@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ChoiceGroup, SwitchControl, TextTabs } from "@/components/controls";
 import { Overlay } from "@/components/overlay";
 import { CompanionTabs } from "@/components/companion/tabs";
-import { notifyTabChange, selectCompanionTab, useCompanionTab } from "@/lib/companion-tabs";
+import { notifyTabChange, selectCompanionTab, useCompanionHash, useCompanionTab } from "@/lib/companion-tabs";
 import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
 import { cn } from "@/lib/utils";
@@ -32,6 +32,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const app = useBaker();
   const companionTab = useCompanionTab();
+  const companionHash = useCompanionHash();
 
   useEffect(() => {
     notifyTabChange();
@@ -59,7 +60,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const mode = pathname.startsWith("/general")
     ? "general"
-    : pathname === "/" || pathname === "/edit"
+    : pathname === "/" && companionHash === "pizza-calculator"
+      ? "general"
+      : pathname === "/" || pathname === "/edit"
       ? "sourdough"
       : "";
   const hideMobileHeader = pathname === "/edit" || pathname === "/recipes";
