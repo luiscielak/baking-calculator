@@ -20,6 +20,17 @@ export function overnightFeed(target: number): OvernightFeed | null {
   return { target, starter, flour, water, total, reserve: total - target };
 }
 
+/**
+ * When each no-discard 1:1:1 step happens. A dehydrated starter takes about a
+ * week, so the first three feeds are paced over two days each.
+ */
+export function rampWhen(step: number): string {
+  if (step === 1) return "Days 1–2";
+  if (step === 2) return "Days 3–4";
+  if (step === 3) return "Days 5–6";
+  return "Day 7+";
+}
+
 /** The starter guide's cheat sheet rounds one loaf up to 129 g. */
 export function guideTarget(loaves: number): number {
   return loaves === 1 ? 129 : OG_STARTER_PER_LOAF * loaves;
