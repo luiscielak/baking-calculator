@@ -18,8 +18,8 @@ const newsreader = Newsreader({
 const themeBoot = `(function(){try{var raw=localStorage.getItem("bc-v1");var theme="system";if(raw){var data=JSON.parse(raw);if(data.settings&&data.settings.theme)theme=data.settings.theme;}var dark=theme==="dark"||(theme!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);if(dark)document.documentElement.classList.add("dark");document.documentElement.style.colorScheme=dark?"dark":"light";}catch(e){}})();`;
 
 export const metadata: Metadata = {
-  title: "Baking Calculator",
-  description: "Scale sourdough and other recipes, with baker's percentages, on your phone.",
+  title: "Sourdough OG",
+  description: "Sourdough starter guide, Sourdough OG recipe, and baking calculator.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

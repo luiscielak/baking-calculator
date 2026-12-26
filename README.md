@@ -1,4 +1,6 @@
-# Baking Calculator
+# Sourdough OG
+
+A personal sourdough companion with a no-discard starter guide (`/#starter`), the Sourdough OG recipe and video (`/#recipe`), and the baking calculator (`/#calculator`).
 
 A baking calculator that scales sourdough and other recipes, with baker's percentages. Designed with the six-stage AI product design workflow from [luiscielak/ai-product-design-rules](https://github.com/luiscielak/ai-product-design-rules).
 
@@ -43,3 +45,5 @@ npm run build
 ## Design trail
 
 Each stage's artifacts live in `docs/`. Current status is in `docs/WORKFLOW.md`. Stage 5 v2 is approved. Stage 6 is the app in this folder. See `README-proto.md` for routes and known gaps.
+
+Run `npm run test:starter` for the starter feeding calculations.

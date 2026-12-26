@@ -1,7 +1,7 @@
 "use client";
 
-import { SourdoughView } from "@/components/sourdough-view";
+import { Companion } from "@/components/companion/companion";
 
 export default function Page() {
-  return <SourdoughView />;
+  return <Companion />;
 }
