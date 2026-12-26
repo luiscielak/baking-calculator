@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Check, Settings } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ChoiceGroup, SwitchControl } from "@/components/controls";
 import { Overlay } from "@/components/overlay";
 import { CompanionTabs } from "@/components/companion/tabs";
@@ -93,13 +93,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <span>Sourdough OG</span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <Button
-              variant={pathname === "/recipes" ? "secondary" : "outline"}
-              className="inline-flex whitespace-nowrap"
-              render={<Link href="/recipes" aria-label="Saved recipes" aria-current={pathname === "/recipes" ? "page" : undefined} />}
+            <Link
+              href="/recipes"
+              aria-label="Saved recipes"
+              aria-current={pathname === "/recipes" ? "page" : undefined}
+              className={buttonVariants({ variant: pathname === "/recipes" ? "secondary" : "outline" })}
             >
               <span className="lg:hidden">Saved</span><span className="hidden lg:inline">Saved recipes</span>
-            </Button>
+            </Link>
             <button
               type="button"
               className="grid size-11 place-items-center rounded-full hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ring)]"
@@ -206,15 +207,21 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
           ]}
         />
       </div>
+      <p className="text-sm leading-relaxed text-secondary-text">
+        Units and rounding apply to dough ingredients. Starter feeds are always shown in whole grams.
+      </p>
       <div className="flex items-center justify-between gap-4 border-t border-hairline pt-4">
         <div>
           <p className="font-medium">Include starter by default</p>
-          <p className="text-sm text-muted-foreground">
-            {settings.includeStarterDefault ? "of total flour incl. starter" : "added flour only"}
+          <p id="include-starter-description" className="mt-1 text-sm leading-relaxed text-secondary-text">
+            {settings.includeStarterDefault
+              ? "Baker's percentages are based on the flour you add plus the flour in the starter."
+              : "Baker's percentages are based only on the flour you add, excluding the flour in the starter."}
           </p>
         </div>
         <SwitchControl
           label="Include starter by default"
+          describedBy="include-starter-description"
           checked={settings.includeStarterDefault}
           onCheckedChange={(checked) => baker.setIncludeStarterDefault(checked)}
         />

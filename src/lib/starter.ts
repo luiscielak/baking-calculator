@@ -25,9 +25,9 @@ export function rampWhen(step: number): string {
   return ["Day 1", "Day 2", "Days 3–4", "Days 5–6"][step - 1] ?? "Day 7+";
 }
 
-/** The starter guide's cheat sheet rounds one loaf up to 129 g. */
+/** Every tab uses the same amount of active starter per loaf. */
 export function guideTarget(loaves: number): number {
-  return loaves === 1 ? 129 : OG_STARTER_PER_LOAF * loaves;
+  return OG_STARTER_PER_LOAF * loaves;
 }
 
 export type RampDay = {
@@ -67,6 +67,12 @@ export type RampStep = {
   formula: string;
 };
 
+export const RATIO_111 = "1:1:1 means equal weights of starter, water, and flour.";
+export const RATIO_155 = "1:5:5 means 1 part starter to 5 parts flour and 5 parts water, by weight.";
+export const SPLIT_JARS = "Split 135\u00a0g into three jars of 45\u00a0g each. Feed each jar with 45\u00a0g water + 45\u00a0g rye flour (1:1:1).";
+export const SPLIT_JARS_KEEP = "Keep one jar on the counter to track, and repeat this split and feed daily until it's ripe; refrigerate or share the extra jars.";
+export const SAME_DAY_BUILD = "For 3 loaves, make a same-day 1:1:1 build: 135\u00a0g starter + 135\u00a0g water + 135\u00a0g rye flour = 405\u00a0g. Use 384\u00a0g in the dough (128\u00a0g per loaf) and leave 21\u00a0g in the jar. This is separate from the Overnight 1:5:5 build for active starter, which peaks in 10–12 hrs.";
+
 const RAMP_TEXT = [
   {
     badge: "1",
@@ -81,17 +87,17 @@ const RAMP_TEXT = [
   {
     badge: "3–4",
     title: "Build volume",
-    note: "Feed 1:1:1 once a day. Expect small bubbles to start appearing.",
+    note: "Day 3: Feed once with the amounts above.\nDay 4: Rest; don't feed. Wait 24–48 hrs after feeding, until you see small bubbles, before stepping up on Day 5.",
   },
   {
     badge: "5–6",
     title: "Reach 1-loaf size",
-    note: "Enough volume for 1 loaf. You should see real bubbling and early rise, though it may still be slow.",
+    note: "Day 5: Feed once with the amounts above.\nDay 6: Rest; don't feed. Wait 24–48 hrs after feeding, until visibly bubbling and rising. This is enough volume for 1 loaf.",
   },
   {
     badge: "7+",
     title: "Ripen until strong",
-    note: "Wait until it reliably doubles in 4–6 hrs with a domed, bubbly top before baking. Once active, bake 1 loaf — or feed 135 g + 135 g + 135 g = 405 g for 3 loaves.",
+    note: `${SPLIT_JARS_KEEP} Wait until it reliably doubles in 4–6 hrs with a domed, bubbly top before baking. Once active, use ${g(OG_STARTER_PER_LOAF)} for 1 loaf.\n\n${SAME_DAY_BUILD}`,
   },
 ];
 
@@ -112,7 +118,7 @@ export function rampStep(step: number): RampStep {
     note: text?.note ?? "Only scale up once the starter reliably doubles in 4–6 hrs with a domed, bubbly top.",
     feed,
     ripening,
-    formula: ripening ? "Split into 2–3 smaller jars and keep feeding 1:1:1 daily" : parts.join(" + "),
+    formula: ripening ? SPLIT_JARS : parts.join(" + "),
   };
 }
 
@@ -127,7 +133,9 @@ export function calculatorRamp(target: number): RampStep[] | null {
     when: "Day 7+",
     badge: "7+",
     title: "Scale up once active",
-    note: "Only scale up once the starter reliably doubles in 4–6 hrs with a domed, bubbly top.",
+    note: feed.total === 405
+      ? `Same-day 1:1:1 build, only once the starter reliably doubles in 4–6 hrs with a domed, bubbly top. For 3 loaves, use 384\u00a0g in the dough (128\u00a0g per loaf) and leave 21\u00a0g in the jar. This is separate from the Overnight 1:5:5 build, which peaks in 10–12 hrs.`
+      : "Same-day 1:1:1 build, only once the starter reliably doubles in 4–6 hrs with a domed, bubbly top.",
     feed,
     ripening: false,
     formula: `${g(feed.starter)} starter + ${g(feed.water)} water + ${g(feed.flour)} rye flour`,

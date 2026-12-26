@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils";
 
 export function StarterPhoto() {
   return (
-    <figure className="mb-5 flex items-center gap-4 overflow-hidden rounded-2xl border border-hairline bg-card p-2 lg:mb-7 lg:p-3">
+    <figure className="flex items-center gap-4 overflow-hidden rounded-2xl border border-hairline bg-card p-2 lg:gap-6 lg:p-3">
       <Image
         src={starter}
         alt="Rye sourdough starter with small bubbles in a glass jar"
         unoptimized
-        className="h-28 w-28 shrink-0 rounded-xl object-cover object-[center_75%] lg:h-40 lg:w-40"
+        className="h-28 w-28 shrink-0 rounded-xl object-cover object-[center_75%] lg:h-auto lg:min-h-52 lg:w-[45%] lg:self-stretch"
       />
       <figcaption className="min-w-0 pr-2">
         <p className="serif-title text-xl lg:text-2xl">Rye starter</p>

@@ -20,6 +20,7 @@ function readTab(): CompanionTab {
   const hash = window.location.hash.replace(/^#/, "");
   if (hash === "pizza") return "recipe";
   if (hash === "pizza-calculator") return "calculator";
+  if (hash === "dehydrated-ramp" || hash === "overnight-build" || hash === "is-it-ripe") return "starter";
   if (isTab(hash)) return hash;
   const query = new URLSearchParams(window.location.search).get("tab");
   if (isTab(query)) return query;

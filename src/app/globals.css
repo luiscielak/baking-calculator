@@ -195,6 +195,26 @@
   }
 }
 
+#main [id],
+#main input,
+#main button,
+#main select,
+#main textarea,
+#main a,
+#main summary,
+#main [tabindex] {
+  scroll-margin-top: 132px;
+}
+
+.starter-guide p,
+.starter-guide dd {
+  text-wrap: pretty;
+}
+
+.starter-guide section[tabindex="-1"]:focus {
+  outline: none;
+}
+
 @keyframes bc-flash {
   from {
     background: var(--brand-soft);

@@ -6,7 +6,7 @@ import { viewSourdough } from "@/lib/calc";
 import { selectCompanionTab } from "@/lib/companion-tabs";
 import { formatLoaves, formatWeight } from "@/lib/format";
 import { baker } from "@/lib/store";
-import { calculatorRamp, dehydratedRamp, g, loafText, overnightFeed, rampWhen } from "@/lib/starter";
+import { calculatorRamp, dehydratedRamp, g, loafText, overnightFeed, rampWhen, RATIO_111, SPLIT_JARS, SPLIT_JARS_KEEP } from "@/lib/starter";
 import { useBaker } from "@/lib/use-baker";
 import { cn } from "@/lib/utils";
 import { Card, FeedResult, LoafPicker, RampTable } from "./shared";
@@ -104,7 +104,7 @@ export function CalculatorFeed() {
             ) : (
               <div data-testid="calculator-ramp">
                 <p className="mb-3 text-[15px] leading-relaxed text-secondary-text">
-                  Start with 5 g dehydrated rye starter + 5 g water on Day 1, then add rye flour on Day 2. Building it up takes about a week. No discard.
+                  Start with 5 g dehydrated rye starter + 5 g water on Day 1, then add rye flour on Day 2. Building it up takes about a week. No discard. {RATIO_111}
                 </p>
                 {ramp && rampSteps && last ? (
                   <>
@@ -119,7 +119,7 @@ export function CalculatorFeed() {
                   <p>This batch is too large to plan a feed.</p>
                 )}
                 <p className="mt-2 text-[15px] leading-relaxed text-secondary-text">
-                  Allow about a week from dehydrated. Use it once it&apos;s doubled, domed, and bubbly. If it&apos;s not ripe yet, split into multiple jars and keep feeding 1:1:1.
+                  Allow about a week from dehydrated. Use it once it&apos;s doubled, domed, and bubbly. If it&apos;s not ripe yet, split it up. {SPLIT_JARS} {SPLIT_JARS_KEEP}
                 </p>
               </div>
             )}

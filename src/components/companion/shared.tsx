@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Minus, Plus, Wheat } from "lucide-react";
 import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
@@ -35,17 +35,22 @@ export function LoafPicker({
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState(false);
+  const [restored, setRestored] = useState<number | null>(null);
+  const id = useId();
+  const messageId = `${id}-message`;
+  const showRestored = !error && restored !== null && restored === value;
 
   function choose(next: number) {
     setDraft(null);
     setError(false);
+    setRestored(null);
     onChange(next);
   }
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="font-medium">{label}</span>
+        <label htmlFor={id} className="font-medium">{label}</label>
         <div className="inline-flex items-center gap-1 rounded-full bg-muted p-[3px]">
           <button
             type="button"
@@ -57,8 +62,9 @@ export function LoafPicker({
             <Minus className="size-4" aria-hidden="true" />
           </button>
           <input
-            aria-label={label}
+            id={id}
             aria-invalid={error || undefined}
+            aria-describedby={error || showRestored ? messageId : undefined}
             inputMode="numeric"
             className="h-11 w-14 min-w-0 rounded-lg bg-transparent text-center text-xl font-semibold"
             value={draft ?? formatLoaves(value)}
@@ -69,6 +75,7 @@ export function LoafPicker({
             onChange={(event) => {
               const text = event.target.value;
               setDraft(text);
+              setRestored(null);
               const next = Number(text);
               if (/^\d+$/.test(text) && next >= 1 && next <= MAX_LOAVES) {
                 setError(false);
@@ -78,6 +85,7 @@ export function LoafPicker({
               }
             }}
             onBlur={() => {
+              if (error) setRestored(value);
               setDraft(null);
               setError(false);
             }}
@@ -97,10 +105,13 @@ export function LoafPicker({
         </div>
       </div>
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-destructive">
+        <p id={messageId} role="alert" className="mt-2 text-sm text-destructive">
           Enter a whole number from 1 to {MAX_LOAVES}.
         </p>
       ) : null}
+      <p id={showRestored ? messageId : undefined} role="status" className={showRestored ? "mt-2 text-sm text-secondary-text" : "sr-only"}>
+        {showRestored ? `Invalid entry. Restored to ${formatLoaves(value)} ${value === 1 ? "loaf" : "loaves"}.` : ""}
+      </p>
       {quick ? (
         <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label={`${label}: quick choices`}>
           {[1, 2, 3, 4].map((count) => (
@@ -113,7 +124,7 @@ export function LoafPicker({
                 "min-h-11 rounded-xl border px-1 text-[14px] font-medium whitespace-nowrap",
                 value === count
                   ? "border-[var(--brand)] bg-brand-soft text-[var(--brand-soft-foreground)]"
-                  : "border-hairline bg-card text-secondary-text hover:bg-muted",
+                  : "border-[var(--input)] bg-card text-secondary-text hover:bg-muted",
               )}
             >
               {count} {count === 1 ? "loaf" : "loaves"}
@@ -137,12 +148,12 @@ export function Card({
   );
 }
 
-export function SectionIntro({ eyebrow, title, children }: { eyebrow: string; title: React.ReactNode; children: React.ReactNode }) {
+export function SectionIntro({ eyebrow, title, children, compact = false }: { eyebrow: string; title: React.ReactNode; children: React.ReactNode; compact?: boolean }) {
   return (
-    <div className="mb-5 lg:mb-7">
+    <div className={compact ? undefined : "mb-5 lg:mb-7"}>
       <p className="micro mb-2 !text-[var(--brand-soft-foreground)]">{eyebrow}</p>
       <h1 className="serif-title text-[36px] lg:text-[48px]">{title}</h1>
-      <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary-text">{children}</p>
+      <p className="mt-3 max-w-[65ch] text-base leading-relaxed text-secondary-text">{children}</p>
     </div>
   );
 }
@@ -221,7 +232,7 @@ export function RampTable({ steps, highlightDay }: { steps: RampStep[]; highligh
               <tr>
                 <th scope="row" className="pt-3 pr-1 align-top font-medium">{item.when}</th>
                 <td colSpan={4} className="pt-3 pl-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <span className="font-semibold">{item.title}</span>
                     <span className="text-sm font-semibold">split if needed</span>
                   </div>
@@ -240,7 +251,7 @@ export function RampTable({ steps, highlightDay }: { steps: RampStep[]; highligh
               <td colSpan={5} className="pt-1 pb-3 text-sm leading-relaxed">
                 {!item.ripening ? <p className="font-semibold">{item.title}</p> : null}
                 <p className="num text-secondary-text">{item.formula}</p>
-                <p className="mt-0.5 text-[var(--brand-soft-foreground)]">{item.note}</p>
+                <p className="mt-0.5 whitespace-pre-line text-foreground">{item.note}</p>
               </td>
             </tr>
           </tbody>
