@@ -1,13 +1,15 @@
 "use client";
 
+import { GeneralView } from "@/components/general-view";
 import { SourdoughView } from "@/components/sourdough-view";
-import { COMPANION_TABS, useCompanionTab } from "@/lib/companion-tabs";
+import { COMPANION_TABS, useCompanionHash, useCompanionTab } from "@/lib/companion-tabs";
 import { StarterGuide } from "./starter-guide";
 import { RecipeGuide } from "./recipe-guide";
 
 export function Companion() {
   const active = useCompanionTab();
-
+  const hash = useCompanionHash();
+  const pizzaCalculator = hash === "pizza-calculator";
   return (
     <>
       {COMPANION_TABS.map((tab) => (
@@ -19,7 +21,7 @@ export function Companion() {
           hidden={active !== tab.id}
         >
           {tab.id === "calculator" ? (
-            <SourdoughView />
+            pizzaCalculator ? <GeneralView embedded /> : <SourdoughView includePizza />
           ) : active === tab.id ? (
             tab.id === "starter" ? <StarterGuide /> : <RecipeGuide />
           ) : null}

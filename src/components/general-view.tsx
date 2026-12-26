@@ -5,7 +5,10 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { isGeneralEmpty, viewGeneral } from "@/lib/calc";
 import { formatFactor, formatInputAmount, formatPct, formatWeight } from "@/lib/format";
-import { baker, generalLibrary } from "@/lib/store";
+import { baker, generalLibrary, sourdoughLibrary } from "@/lib/store";
+import { PIZZA_DOUGH_ID, PIZZA_INGREDIENTS, pizzaNumber } from "@/lib/pizza";
+import { selectCompanionTab, selectPizzaView } from "@/lib/companion-tabs";
+import { cn } from "@/lib/utils";
 import type { GeneralSession, Settings } from "@/lib/types";
 import { useBaker } from "@/lib/use-baker";
 import { Button } from "@/components/ui/button";
@@ -14,7 +17,7 @@ import { LoadingScreen } from "@/components/shell";
 import { RecipePicker } from "@/components/recipe-picker";
 import { SaveRecipeDialog } from "@/components/sourdough-view";
 
-export function GeneralView() {
+export function GeneralView({ embedded = false }: { embedded?: boolean }) {
   const app = useBaker();
   const router = useRouter();
   const session = app.general;
@@ -24,6 +27,11 @@ export function GeneralView() {
 
   const model = readGeneral(session);
   const library = generalLibrary(app);
+  const pizza = isPizzaSession(session);
+  const weight = (grams: number, id?: string) => pizza ? pizzaWeight(grams, app.settings, id) : formatWeight(grams, app.settings);
+  const input = (grams: number, id?: string) => pizza && app.settings.unit === "g" ? String(Number(grams.toFixed(id === "yeast" ? 3 : 2))) : formatInputAmount(grams, app.settings);
+  const sourdough = embedded ? sourdoughLibrary(app) : [];
+  const flour = session.ingredients.filter((item) => item.isFlour).reduce((sum, item) => sum + item.grams, 0);
 
   function save() {
     const result = baker.saveGeneral();
@@ -42,12 +50,17 @@ export function GeneralView() {
               { id: "general", label: "General" },
             ]}
             onChange={(id) => {
-              if (id === "sourdough") router.push("/#calculator");
+              if (id === "sourdough") {
+                if (embedded) selectCompanionTab("calculator");
+                else router.push("/#calculator");
+              }
             }}
           />
         </div>
-        <div className="mt-4 grid gap-8 lg:grid-cols-2">
-          <div>
+        <div className={cn("mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 [&>div]:min-w-0", pizza && "max-lg:gap-5")}>
+
+          <div className={pizza ? "max-lg:contents" : undefined}>
+          <div className={pizza ? "min-w-0 max-lg:-order-2" : undefined}>
             <Micro>Recipe</Micro>
             <RecipePicker
               label="Recipe"
@@ -55,16 +68,43 @@ export function GeneralView() {
               groups={[
                 {
                   name: "Built-in",
-                  options: library.filter((recipe) => recipe.builtin).map((recipe) => ({ id: recipe.id, label: recipe.name })),
+                  options: [
+                    ...sourdough.filter((recipe) => recipe.builtin),
+                    ...library.filter((recipe) => recipe.builtin),
+                  ].map((recipe) => ({ id: recipe.id, label: recipe.name })),
                 },
                 {
                   name: "Saved",
-                  options: library.filter((recipe) => !recipe.builtin).map((recipe) => ({ id: recipe.id, label: recipe.name })),
+                  options: [
+                    ...sourdough.filter((recipe) => !recipe.builtin),
+                    ...library.filter((recipe) => !recipe.builtin),
+                  ].map((recipe) => ({ id: recipe.id, label: recipe.name })),
                 },
               ].filter((group) => group.options.length > 0)}
-              onSelect={(id) => baker.loadGeneral(id)}
+              onSelect={(id) => {
+                if (embedded && sourdough.some((recipe) => recipe.id === id)) {
+                  baker.loadSourdough(id);
+                  selectCompanionTab("calculator");
+                } else {
+                  baker.loadGeneral(id);
+                }
+              }}
             />
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {pizza ? (
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-sm text-secondary-text">
+                <span>Active dry yeast · no starter needed</span>
+                <button
+                  type="button"
+                  className="min-h-11 font-medium text-[var(--brand-soft-foreground)] underline-offset-4 hover:underline"
+                  onClick={() => embedded ? selectPizzaView("pizza") : router.push("/#pizza")}
+                >
+                  View pizza recipe
+                </button>
+              </div>
+            ) : null}
+          </div>
+          <div>
+            <div className={cn("grid gap-3 sm:grid-cols-2", pizza ? "lg:mt-4" : "mt-4")}>
               <div>
                 <p className="mb-1 text-sm text-secondary-text">Name</p>
                 <UnderlineInput label="Recipe name" align="left" inputMode="text" value={session.name} onChange={(value) => baker.setGeneralName(value)} />
@@ -102,7 +142,7 @@ export function GeneralView() {
               ) : (
                 <ul>
                   {session.ingredients.map((item) => (
-                    <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_110px_auto] items-end gap-2 border-b border-hairline py-3">
+                    <li key={item.id} className={cn("grid items-end gap-2 border-b border-hairline py-3", pizza ? "grid-cols-[minmax(0,1fr)_84px_auto] sm:grid-cols-[minmax(0,1fr)_110px_auto]" : "grid-cols-[minmax(0,1fr)_110px_auto]")}>
                       <UnderlineInput
                         label={`${item.name || "Ingredient"} name`}
                         align="left"
@@ -113,7 +153,7 @@ export function GeneralView() {
                       <UnderlineInput
                         label={`${item.name || "Ingredient"} amount`}
                         unit={app.settings.unit}
-                        value={session.pending[`ing:${item.id}`]?.text ?? formatInputAmount(item.grams, app.settings)}
+                        value={session.pending[`ing:${item.id}`]?.text ?? input(item.grams, item.id)}
                         error={session.pending[`ing:${item.id}`]?.error}
                         onChange={(value) => baker.setIngredientGrams(item.id, value)}
                       />
@@ -138,11 +178,43 @@ export function GeneralView() {
                 + Add ingredient
               </Button>
               {!model.empty ? (
-                <p className="mt-3 text-sm text-secondary-text">Total weight {model.baseTotal === null ? "—" : formatWeight(model.baseTotal, app.settings)}</p>
+                <p className="mt-3 text-sm text-secondary-text">Total weight {model.baseTotal === null ? "—" : weight(model.baseTotal)}</p>
               ) : null}
             </div>
           </div>
-          <div>
+          </div>
+          <div className={cn("min-w-0", pizza && "max-lg:-order-1")}>
+            {pizza ? (
+              <div className="mb-6 rounded-2xl border border-hairline bg-card p-4 lg:p-5" data-testid="pizza-ratios">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <Micro>Adjust baker&apos;s percentages</Micro>
+                  <button type="button" onClick={() => baker.resetGeneral()} className="min-h-11 text-sm text-secondary-text underline underline-offset-4">
+                    Reset to recipe
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+                  {session.ingredients.filter((item) => !item.isFlour && PIZZA_INGREDIENTS.some((base) => base.id === item.id)).map((item) => {
+                    const original = PIZZA_INGREDIENTS.find((base) => base.id === item.id)!;
+                    const unchanged = flour === 1137 && item.grams === original.grams;
+                    const pct = unchanged ? original.pct : flour > 0 ? Number((item.grams / flour * 100).toFixed(2)) : 0;
+                    const label = item.id === "water" ? "Hydration" : item.name;
+                    return (
+                      <div key={item.id} className="min-w-0">
+                        <p className="text-sm text-secondary-text">{label}</p>
+                        <UnderlineInput
+                          label={label + " percentage"}
+                          align="left"
+                          unit="%"
+                          value={session.pending["pct:" + item.id]?.text ?? String(pct)}
+                          error={session.pending["pct:" + item.id]?.error}
+                          onChange={(value) => baker.setGeneralPercent(item.id, value)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
             <Micro className="mb-2">Scale by</Micro>
             <ChoiceGroup
               label="Scale by"
@@ -167,7 +239,7 @@ export function GeneralView() {
                 <UnderlineInput
                   label="Target total weight"
                   unit={app.settings.unit}
-                  value={session.pending.targetWeight?.text ?? formatInputAmount(session.targetWeight, app.settings)}
+                  value={session.pending.targetWeight?.text ?? input(session.targetWeight)}
                   error={session.pending.targetWeight?.error}
                   onChange={(value) => baker.setTargetWeight(value)}
                 />
@@ -193,7 +265,7 @@ export function GeneralView() {
                   <UnderlineInput
                     label="Amount you have"
                     unit={app.settings.unit}
-                    value={session.pending.limitingAmount?.text ?? formatInputAmount(session.limitingAmount, app.settings)}
+                    value={session.pending.limitingAmount?.text ?? input(session.limitingAmount, session.limitingId)}
                     error={session.pending.limitingAmount?.error}
                     onChange={(value) => baker.setLimitingAmount(value)}
                   />
@@ -223,13 +295,13 @@ export function GeneralView() {
                           {line.name}
                           {line.isFlour ? <span className="ml-2 text-xs text-muted-foreground">flour</span> : null}
                         </td>
-                        <td className="num py-3 text-right text-lg font-medium">{formatWeight(line.grams, app.settings)}</td>
+                        <td className="num py-3 text-right text-lg font-medium">{weight(line.grams, line.id)}</td>
                         <td className="num py-3 text-right text-muted-foreground">{line.pct === null ? "—" : formatPct(line.pct)}</td>
                       </tr>
                     ))}
                     <tr className="border-t border-hairline font-semibold">
                       <td className="py-3">Total</td>
-                      <td className="num py-3 text-right">{formatWeight(model.view.total, app.settings)}</td>
+                      <td className="num py-3 text-right">{weight(model.view.total)}</td>
                       <td />
                     </tr>
                   </tbody>
@@ -256,7 +328,7 @@ export function GeneralView() {
           </div>
         </div>
       </div>
-      <GeneralSummary model={model} settings={app.settings} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
+      <GeneralSummary pizza={pizza} model={model} settings={app.settings} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
       {saveOpen ? (
         <SaveRecipeDialog
           initial={`${session.name} copy`}
@@ -290,12 +362,24 @@ function readGeneral(session: GeneralSession) {
   return { empty: false as const, error: null, view, baseTotal };
 }
 
+function isPizzaSession(session: GeneralSession) {
+  return session.recipeId === PIZZA_DOUGH_ID ||
+    (session.yieldLabel === "dough balls" && PIZZA_INGREDIENTS.every((base) => session.ingredients.some((item) => item.id === base.id)));
+}
+
+function pizzaWeight(grams: number, settings: Settings, id?: string) {
+  if (settings.unit !== "g") return formatWeight(grams, settings);
+  return pizzaNumber(grams, id === "yeast" ? 2 : 1) + " g";
+}
+
 function GeneralSummary({
+  pizza,
   model,
   settings,
   expanded,
   onToggle,
 }: {
+  pizza: boolean;
   model: ReturnType<typeof readGeneral>;
   settings: Settings;
   expanded: boolean;
@@ -309,14 +393,14 @@ function GeneralSummary({
         {expanded ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
       </button>
       <strong className="num text-[34px] leading-none font-[650] tracking-tight">
-        {view ? formatWeight(view.total, settings) : "—"}
+        {view ? (pizza ? pizzaWeight(view.total, settings) : formatWeight(view.total, settings)) : "—"}
       </strong>
       {expanded && view ? (
         <ul className="mt-2 text-sm">
           {view.lines.map((line) => (
             <li key={line.id} className="flex justify-between py-1">
               <span>{line.name}</span>
-              <span>{formatWeight(line.grams, settings)}</span>
+              <span>{pizza ? pizzaWeight(line.grams, settings, line.id) : formatWeight(line.grams, settings)}</span>
             </li>
           ))}
         </ul>

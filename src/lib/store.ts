@@ -1,4 +1,5 @@
 import { buildBatch, floursFromShare, floursMatch, viewSourdough } from "./calc";
+import { PIZZA_DOUGH_ID, pizzaDough, pizzaSession, type PizzaBatch } from "./pizza";
 import { amountsDiffer, displayNumberToGrams, parseDecimal } from "./format";
 import {
   cloneFlours,
@@ -266,7 +267,7 @@ function parseSessionGeneral(value: unknown): GeneralSession | null {
   if (!recipe) return null;
   const session = sessionFromGeneral({
     ...recipe,
-    builtin: value.builtin === true || value.recipeId === EXAMPLE_COOKIES_ID,
+    builtin: value.builtin === true || value.recipeId === EXAMPLE_COOKIES_ID || value.recipeId === PIZZA_DOUGH_ID,
   });
   const targetYield = num(value.targetYield);
   const targetWeight = num(value.targetWeight);
@@ -910,7 +911,7 @@ export const baker = {
     patchGeneral({
       ...session,
       ingredients: session.ingredients.map((item) => (item.id === id ? { ...item, grams } : item)),
-      pending: withPending(session.pending, key, null),
+      pending: withPending(withPending(session.pending, key, null), "pct:" + id, null),
     });
   },
   setIngredientName(id: string, name: string) {
@@ -950,7 +951,31 @@ export const baker = {
   newGeneral() {
     patchGeneral(emptyGeneral());
   },
+  loadPizza(batch?: PizzaBatch) {
+    patchGeneral(pizzaSession(batch));
+  },
+  setGeneralPercent(id: string, text: string) {
+    const session = state.general;
+    const key = `pct:${id}`;
+    const parsed = parseDecimal(text);
+    const flour = session.ingredients.filter((item) => item.isFlour).reduce((sum, item) => sum + item.grams, 0);
+    const error = !parsed.ok ? parsed.error : parsed.value < 0 ? "Percentage can't be negative." : flour <= 0 ? "Add flour before adjusting percentages." : null;
+    if (error || !parsed.ok) {
+      patchGeneral({ ...session, pending: withPending(session.pending, key, { text, error: error ?? "Enter a percentage." }) });
+      return;
+    }
+    const pending = withPending(withPending(session.pending, key, null), `ing:${id}`, null);
+    patchGeneral({
+      ...session,
+      ingredients: session.ingredients.map((item) => item.id === id ? { ...item, grams: flour * parsed.value / 100 } : item),
+      pending,
+    });
+  },
   loadGeneral(id: string) {
+    if (id === PIZZA_DOUGH_ID) {
+      patchGeneral(pizzaSession());
+      return;
+    }
     if (id === EXAMPLE_COOKIES_ID) {
       patchGeneral(sessionFromGeneral(exampleCookies()));
       return;
@@ -960,6 +985,10 @@ export const baker = {
   },
   resetGeneral() {
     const session = state.general;
+    if (session.recipeId === PIZZA_DOUGH_ID) {
+      patchGeneral(pizzaSession());
+      return;
+    }
     if (session.recipeId === EXAMPLE_COOKIES_ID) {
       patchGeneral(sessionFromGeneral(exampleCookies()));
       return;
@@ -1027,7 +1056,9 @@ export const baker = {
         ? builtinSourdough()
         : id === EXAMPLE_COOKIES_ID
           ? exampleCookies()
-          : findSaved(id);
+          : id === PIZZA_DOUGH_ID
+            ? pizzaDough()
+            : findSaved(id);
     if (!source) return;
     const copy: Recipe =
       source.kind === "sourdough"
@@ -1154,5 +1185,5 @@ export function sourdoughLibrary(app: AppState): SourdoughRecipe[] {
 }
 
 export function generalLibrary(app: AppState): GeneralRecipe[] {
-  return [exampleCookies(), ...app.saved.filter((recipe): recipe is GeneralRecipe => recipe.kind === "general")];
+  return [pizzaDough(), exampleCookies(), ...app.saved.filter((recipe): recipe is GeneralRecipe => recipe.kind === "general")];
 }

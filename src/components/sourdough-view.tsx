@@ -26,10 +26,12 @@ import { AdjustRatios } from "@/components/adjust-ratios";
 import { Overlay } from "@/components/overlay";
 import { cn } from "@/lib/utils";
 import { CalculatorFeed, JumpToFeed } from "@/components/companion/calculator-feed";
+import { PIZZA_DOUGH_ID } from "@/lib/pizza";
+import { selectPizzaView } from "@/lib/companion-tabs";
 
 type Focus = "hydration" | "salt" | "starter" | "all";
 
-export function SourdoughView() {
+export function SourdoughView({ includePizza = false }: { includePizza?: boolean }) {
   const app = useBaker();
   const router = useRouter();
   const session = app.sourdough;
@@ -42,6 +44,21 @@ export function SourdoughView() {
   const model = readModel(session);
   const invalid = !model.empty && !model.view;
   const library = sourdoughLibrary(app);
+  const groups = groupsFor(library);
+  if (includePizza) {
+    const pizzaOption = { id: PIZZA_DOUGH_ID, label: "Pizza Dough (Dough Guy)", detail: "Active dry yeast · no starter needed" };
+    const builtin = groups.find((group) => group.name === "Built-in");
+    if (builtin) builtin.options.push(pizzaOption);
+    else groups.unshift({ name: "Built-in", options: [pizzaOption] });
+  }
+  function selectRecipe(id: string) {
+    if (includePizza && id === PIZZA_DOUGH_ID) {
+      baker.loadPizza();
+      selectPizzaView("pizza-calculator");
+    } else {
+      baker.loadSourdough(id);
+    }
+  }
 
   function save() {
     const result = baker.saveSourdough();
@@ -69,8 +86,8 @@ export function SourdoughView() {
               <RecipePicker
                 label="Recipe"
                 value={session.recipeId}
-                groups={groupsFor(library)}
-                onSelect={(id) => baker.loadSourdough(id)}
+                groups={groups}
+                onSelect={selectRecipe}
               />
             </div>
             <button type="button" className="mt-2 min-h-11 min-w-11 shrink-0 underline underline-offset-4" onClick={save}>
@@ -136,8 +153,8 @@ export function SourdoughView() {
             <RecipePicker
               label="Recipe"
               value={session.recipeId}
-              groups={groupsFor(library)}
-              onSelect={(id) => baker.loadSourdough(id)}
+              groups={groups}
+              onSelect={selectRecipe}
             />
             {session.flourOptions ? (
               <div className="mt-5 border-t border-hairline pt-4">

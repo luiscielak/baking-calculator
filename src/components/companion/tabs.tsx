@@ -1,6 +1,6 @@
 "use client";
 
-import { COMPANION_TABS, selectCompanionTab, useCompanionTab } from "@/lib/companion-tabs";
+import { COMPANION_TABS, selectMainCompanionTab, useCompanionTab } from "@/lib/companion-tabs";
 import { cn } from "@/lib/utils";
 
 export function CompanionTabs() {
@@ -20,7 +20,7 @@ export function CompanionTabs() {
               aria-selected={selected}
               aria-controls={`companion-panel-${tab.id}`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => selectCompanionTab(tab.id)}
+              onClick={() => selectMainCompanionTab(tab.id)}
               onKeyDown={(event) => {
                 let next = -1;
                 if (event.key === "ArrowRight") next = (index + 1) % COMPANION_TABS.length;
@@ -30,7 +30,7 @@ export function CompanionTabs() {
                 if (next < 0) return;
                 event.preventDefault();
                 const id = COMPANION_TABS[next].id;
-                selectCompanionTab(id);
+                selectMainCompanionTab(id);
                 document.getElementById(`companion-tab-${id}`)?.focus();
               }}
               className={cn(
