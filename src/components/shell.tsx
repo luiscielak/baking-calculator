@@ -7,6 +7,7 @@ import { Check, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChoiceGroup, SwitchControl, TextTabs } from "@/components/controls";
 import { Overlay } from "@/components/overlay";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { CompanionTabs } from "@/components/companion/tabs";
 import { notifyTabChange, selectCompanionTab, useCompanionTab } from "@/lib/companion-tabs";
 import { baker } from "@/lib/store";
@@ -15,14 +16,13 @@ import { cn } from "@/lib/utils";
 
 function Logo({ className }: { className?: string }) {
   return (
-    <span
-      className={cn(
-        "grid size-7 place-items-center rounded-lg bg-[var(--brand)] text-sm font-semibold text-[var(--brand-foreground)]",
-        className,
-      )}
-      aria-hidden="true"
-    >
-      S
+    <span className={cn("sw-mark", className)} aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="32" height="32" fill="none">
+        <rect width="32" height="32" fill="currentColor" />
+        <path d="M5 27V16a11 11 0 0 1 22 0v11H5Z" fill="var(--primary-foreground)" />
+        <path d="M16 5v22H5V16A11 11 0 0 1 16 5Z" fill="var(--brand)" />
+        <path d="M5 16h22" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
     </span>
   );
 }
@@ -62,7 +62,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
     : pathname === "/" || pathname === "/edit"
       ? "sourdough"
       : "";
-  const hideMobileHeader = pathname === "/edit" || pathname === "/recipes";
   const showBottomNav = pathname !== "/edit";
 
   return (
@@ -75,20 +74,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
           main?.setAttribute("tabindex", "-1");
           main?.focus();
         }}
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-[2px] focus:bg-card focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
-      <header
-        className={cn(
-          "sticky top-0 z-30 border-b border-transparent bg-background",
-          hideMobileHeader && "hidden lg:block",
-        )}
-      >
-        <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-4 px-5 lg:px-8">
+      <header className="sw-header">
+        <div className="sw-header-inner">
           <Link
             href="/"
-            className="flex min-h-11 items-center gap-2 font-semibold tracking-tight"
+            className="sw-brand"
             onClick={(event) => {
               if (pathname === "/" && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                 event.preventDefault();
@@ -98,7 +92,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             }}
           >
             <Logo />
-            <span>Sourdough OG</span>
+            <span className="sw-brand-text">
+              <span className="sw-brand-title">Sourdough OG</span>
+              <span className="sw-brand-sub">NO-DISCARD RYE · 65% HYDRATION</span>
+            </span>
           </Link>
           <div className={cn("hidden lg:block", pathname === "/" && companionTab !== "calculator" && "lg:hidden")}>
             <TextTabs
@@ -115,27 +112,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
               }}
             />
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="sw-header-actions">
             {pathname === "/" && companionTab !== "calculator" ? (
-              <Button variant="ghost" className="hidden lg:inline-flex" render={<Link href="/general" />}>
-                General recipes
-              </Button>
+              <Link href="/general" className="sw-header-link hidden lg:inline-flex">General recipes</Link>
             ) : null}
-            <Button
-              variant={pathname === "/recipes" ? "secondary" : "outline"}
-              className="hidden lg:inline-flex"
-              render={<Link href="/recipes" aria-current={pathname === "/recipes" ? "page" : undefined} />}
-            >
+            <Link href="/recipes" aria-current={pathname === "/recipes" ? "page" : undefined} className="sw-header-link hidden lg:inline-flex">
               Recipes
-            </Button>
+            </Link>
             <button
               type="button"
-              className="grid size-11 place-items-center rounded-full hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-[var(--ring)]"
+              className="sw-settings"
               aria-label="Settings"
               onClick={() => setSettingsOpen(true)}
             >
-              <Settings className="size-5" />
+              <Settings className="size-[18px]" />
             </button>
+            <ThemeToggle />
           </div>
         </div>
         {pathname === "/" ? <CompanionTabs /> : null}
@@ -153,9 +145,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
       ) : null}
+      <footer className={cn("sw-footer", showBottomNav && "sw-footer-nav")}>
+        <span>SOURDOUGH OG</span>
+        <span>NO-DISCARD RYE · 65% HYDRATION</span>
+      </footer>
       {app.toast ? (
         <div
-          className="fixed bottom-20 left-1/2 z-40 flex w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-full border border-hairline bg-card px-4 py-3 text-sm shadow-[var(--shadow-md)] lg:bottom-6"
+          className="fixed bottom-20 left-1/2 z-40 flex w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 border border-[var(--frame)] bg-card px-4 py-3 text-sm lg:bottom-6"
           role="status"
           onMouseEnter={() => setToastPaused(true)}
           onMouseLeave={() => setToastPaused(false)}
@@ -200,7 +196,7 @@ function NavItem({ href, current, label }: { href: string; current: boolean; lab
       )}
     >
       {label}
-      <span className={cn("size-1 rounded-full", current ? "bg-[var(--brand)]" : "bg-transparent")} />
+      <span className={cn("h-[2px] w-4", current ? "bg-[var(--brand)]" : "bg-transparent")} />
     </Link>
   );
 }
@@ -212,7 +208,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
     <Overlay title="Settings" onClose={onClose} placement="sheet">
       <div>
         <p className="micro mb-2">Appearance</p>
-        <div role="radiogroup" aria-label="Appearance" className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1">
+        <div role="radiogroup" aria-label="Appearance" className="sw-segments grid grid-cols-3">
           {(["system", "light", "dark"] as const).map((theme) => {
             const themes = ["system", "light", "dark"] as const;
             const selected = settings.theme === theme;
@@ -225,8 +221,8 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
                 tabIndex={selected ? 0 : -1}
                 data-choice={theme}
                 className={cn(
-                  "min-h-11 rounded-full capitalize",
-                  selected && "bg-thumb font-semibold shadow-[var(--shadow-thumb)]",
+                  "sw-segment min-h-11 capitalize",
+                  selected && "is-selected",
                 )}
                 onClick={() => baker.setTheme(theme)}
                 onKeyDown={(event) => {

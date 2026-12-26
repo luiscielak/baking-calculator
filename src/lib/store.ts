@@ -281,12 +281,27 @@ function parseSessionGeneral(value: unknown): GeneralSession | null {
   return session;
 }
 
+const THEME_KEY = "sourdough-og-theme";
+let memoryTheme: ThemeChoice | null = null;
+
+function readTheme(): ThemeChoice {
+  if (memoryTheme) return memoryTheme;
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark" || saved === "system") return saved;
+  } catch {
+    // Default to light when storage is unavailable.
+  }
+  return "light";
+}
+
 export function applyTheme(theme: ThemeChoice) {
   if (typeof document === "undefined") return;
   const dark =
     theme === "dark" ||
     (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", dark);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
 }
 
@@ -322,12 +337,22 @@ export function hydrate() {
   } catch {
     corrupt.push({ name: "saved recipes" });
   }
+  next.settings = { ...next.settings, theme: readTheme() };
   next = { ...next, corrupt, ready: false };
   window.setTimeout(() => {
+    next.settings = { ...next.settings, theme: readTheme() };
     state = { ...next, ready: true };
     hydrated = true;
     applyTheme(state.settings.theme);
     emit();
+    window.addEventListener("storage", (event) => {
+      if (event.key !== THEME_KEY && event.key !== null) return;
+      memoryTheme = null;
+      const theme = readTheme();
+      applyTheme(theme);
+      state = { ...state, settings: { ...state.settings, theme } };
+      emit();
+    });
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     media.addEventListener("change", () => {
       if (state.settings.theme === "system") applyTheme("system");
@@ -432,6 +457,12 @@ export const baker = {
   },
   setTheme(theme: ThemeChoice) {
     applyTheme(theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+      memoryTheme = null;
+    } catch {
+      memoryTheme = theme;
+    }
     commit({ ...state, settings: { ...state.settings, theme } });
   },
   setIncludeStarterDefault(includeStarterDefault: boolean) {

@@ -1,14 +1,13 @@
 "use client";
 
 import { COMPANION_TABS, selectCompanionTab, useCompanionTab } from "@/lib/companion-tabs";
-import { cn } from "@/lib/utils";
 
 export function CompanionTabs() {
   const active = useCompanionTab();
 
   return (
-    <div className="border-t border-hairline">
-      <div role="tablist" aria-label="Sourdough OG sections" className="mx-auto grid max-w-[1200px] grid-cols-3 px-3 lg:flex lg:gap-6 lg:px-8">
+    <div className="sw-tabs-wrap">
+      <div role="tablist" aria-label="Sourdough OG sections" className="sw-tabs">
         {COMPANION_TABS.map((tab, index) => {
           const selected = active === tab.id;
           return (
@@ -33,13 +32,11 @@ export function CompanionTabs() {
                 selectCompanionTab(id);
                 document.getElementById(`companion-tab-${id}`)?.focus();
               }}
-              className={cn(
-                "relative min-h-12 px-1 text-[14px] whitespace-nowrap sm:text-[15px] lg:px-1",
-                selected ? "font-semibold text-foreground" : "font-medium text-secondary-text hover:text-foreground",
-              )}
+              className="sw-tab"
             >
-              {tab.label}
-              {selected ? <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-[var(--brand)] lg:inset-x-0" aria-hidden="true" /> : null}
+              <span className="sw-tab-index" aria-hidden="true">0{index + 1}</span>
+              <span>{tab.label}</span>
+              <span className="sw-tab-count" aria-hidden="true">{["04 DAYS", "06 STEPS", "65%"][index]}</span>
             </button>
           );
         })}

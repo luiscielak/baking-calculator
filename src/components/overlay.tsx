@@ -75,22 +75,22 @@ export function Overlay({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "absolute z-10 flex max-h-[92dvh] flex-col gap-4 overflow-y-auto bg-card p-6 text-card-foreground shadow-[var(--shadow-lg)]",
+          "absolute z-10 flex max-h-[92dvh] flex-col gap-4 overflow-y-auto bg-card p-6 text-card-foreground",
           placement === "sheet" &&
-            "inset-x-0 bottom-0 rounded-t-3xl border-t border-hairline pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:inset-auto lg:top-1/2 lg:left-1/2 lg:max-h-[min(720px,90dvh)] lg:w-[min(440px,calc(100vw-2rem))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[20px] lg:border",
+            "inset-x-0 bottom-0 rounded-[2px] border-t border-hairline pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:inset-auto lg:top-1/2 lg:left-1/2 lg:max-h-[min(720px,90dvh)] lg:w-[min(440px,calc(100vw-2rem))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[2px] lg:border",
           placement === "dialog" &&
-            "top-1/2 left-1/2 w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[20px] border border-hairline",
+            "top-1/2 left-1/2 w-[min(440px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-[2px] border border-hairline",
           placement === "panel" &&
-            "inset-x-0 bottom-0 rounded-t-3xl border-t border-hairline lg:inset-y-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-[min(760px,100vw)] lg:rounded-none lg:border-l lg:border-t-0",
+            "inset-x-0 bottom-0 rounded-[2px] border-t border-hairline lg:inset-y-0 lg:right-0 lg:left-auto lg:h-full lg:max-h-none lg:w-[min(760px,100vw)] lg:rounded-none lg:border-l lg:border-t-0",
           wide && placement === "dialog" && "lg:w-[min(640px,calc(100vw-2rem))]",
         )}
       >
-        <div className={cn("mx-auto h-1 w-10 rounded-full bg-hairline lg:hidden", placement === "dialog" && "hidden")} />
+        <div className={cn("mx-auto h-1 w-10 rounded-[2px] bg-hairline lg:hidden", placement === "dialog" && "hidden")} />
         <div className="flex items-start justify-between gap-3">
           <h2 className="serif-title text-[26px]">{title}</h2>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full hover:bg-muted"
+            className="grid size-11 place-items-center rounded-[2px] hover:bg-muted"
             aria-label="Close"
             onClick={onClose}
           >

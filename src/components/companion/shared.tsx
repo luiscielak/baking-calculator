@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Minus, Plus, Wheat } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
 import { SOURDOUGH_OG_ID } from "@/lib/recipes";
@@ -44,15 +44,15 @@ export function LoafPicker({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="font-medium">{label}</span>
-        <div className="inline-flex items-center gap-1 rounded-full bg-muted p-[3px]">
+      <div className="sw-loaf-row">
+        <span className="micro">{label}</span>
+        <div className="sw-stepper">
           <button
             type="button"
             aria-label={`Decrease ${label.toLowerCase()}`}
             disabled={value <= 1}
             onClick={() => choose(Math.max(1, Math.ceil(value) - 1))}
-            className="grid size-11 place-items-center rounded-full bg-thumb shadow-[var(--shadow-thumb)] disabled:opacity-40"
+            className="sw-stepper-button"
           >
             <Minus className="size-4" aria-hidden="true" />
           </button>
@@ -60,7 +60,7 @@ export function LoafPicker({
             aria-label={label}
             aria-invalid={error || undefined}
             inputMode="numeric"
-            className="h-11 w-14 min-w-0 rounded-lg bg-transparent text-center text-xl font-semibold"
+            className="sw-stepper-input"
             value={draft ?? formatLoaves(value)}
             onFocus={(event) => {
               setDraft(formatLoaves(value));
@@ -90,7 +90,7 @@ export function LoafPicker({
             aria-label={`Increase ${label.toLowerCase()}`}
             disabled={value >= MAX_LOAVES}
             onClick={() => choose(Math.min(MAX_LOAVES, Math.floor(value) + 1))}
-            className="grid size-11 place-items-center rounded-full bg-thumb shadow-[var(--shadow-thumb)] disabled:opacity-40"
+            className="sw-stepper-button"
           >
             <Plus className="size-4" aria-hidden="true" />
           </button>
@@ -102,19 +102,14 @@ export function LoafPicker({
         </p>
       ) : null}
       {quick ? (
-        <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label={`${label}: quick choices`}>
+        <div className="sw-segments sw-quick grid grid-cols-4" role="group" aria-label={`${label}: quick choices`}>
           {[1, 2, 3, 4].map((count) => (
             <button
               key={count}
               type="button"
               aria-pressed={value === count}
               onClick={() => choose(count)}
-              className={cn(
-                "min-h-11 rounded-xl border px-1 text-[14px] font-medium whitespace-nowrap",
-                value === count
-                  ? "border-[var(--brand)] bg-brand-soft text-[var(--brand-soft-foreground)]"
-                  : "border-hairline bg-card text-secondary-text hover:bg-muted",
-              )}
+              className={cn("sw-segment", value === count && "is-selected")}
             >
               {count} {count === 1 ? "loaf" : "loaves"}
             </button>
@@ -131,7 +126,7 @@ export function Card({
   ...props
 }: React.HTMLAttributes<HTMLElement>) {
   return (
-    <section {...props} className={cn("min-w-0 rounded-2xl border border-hairline bg-card p-5 lg:p-6", className)}>
+    <section {...props} className={cn("sw-card", className)}>
       {children}
     </section>
   );
@@ -140,7 +135,7 @@ export function Card({
 export function SectionIntro({ eyebrow, title, children }: { eyebrow: string; title: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="mb-5 lg:mb-7">
-      <p className="micro mb-2 !text-[var(--brand-soft-foreground)]">{eyebrow}</p>
+      <p className="micro mb-2">{eyebrow}</p>
       <h1 className="serif-title text-[36px] lg:text-[48px]">{title}</h1>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-secondary-text">{children}</p>
     </div>
@@ -149,21 +144,16 @@ export function SectionIntro({ eyebrow, title, children }: { eyebrow: string; ti
 
 export function RecommendedFlours({ compact = false }: { compact?: boolean }) {
   return (
-    <aside className={cn("rounded-2xl bg-brand-soft", compact ? "p-4" : "p-5 lg:p-6")} aria-label="Recommended flours">
-      <div className="flex items-start gap-2">
-        <Wheat className="mt-1 size-4 shrink-0 text-[var(--brand-soft-foreground)]" aria-hidden="true" />
+    <aside className={cn("sw-flours", compact && "sw-flours-compact")} aria-label="Recommended flours">
+      <h2 className="micro">Recommended flours <span className="sw-optional">(optional)</span></h2>
+      <dl>
         <div>
-          <h2 className="font-semibold">Recommended flours <span className="font-normal text-secondary-text">(optional)</span></h2>
+          <dt className="micro">Baking</dt>
+          <dd>King Arthur Bread Flour</dd>
         </div>
-      </div>
-      <dl className={cn("mt-3 text-[15px]", compact ? "space-y-1.5" : "space-y-2")}>
-        <div className="flex flex-wrap justify-between gap-x-3">
-          <dt className="text-secondary-text">Baking</dt>
-          <dd className="font-medium">King Arthur Bread Flour</dd>
-        </div>
-        <div className="flex flex-wrap justify-between gap-x-3">
-          <dt className="text-secondary-text">Feeding the starter</dt>
-          <dd className="font-medium">King Arthur Rye Flour</dd>
+        <div>
+          <dt className="micro">Feeding the starter</dt>
+          <dd>King Arthur Rye Flour</dd>
         </div>
       </dl>
     </aside>
@@ -172,29 +162,27 @@ export function RecommendedFlours({ compact = false }: { compact?: boolean }) {
 
 export function FeedResult({ feed, testId }: { feed: OvernightFeed; testId?: string }) {
   return (
-    <div data-testid={testId} aria-live="polite">
-      <dl className="grid grid-cols-3 gap-2">
+    <div data-testid={testId} aria-live="polite" className="sw-feed">
+      <dl className="sw-feed-grid">
         {[
           { label: "Starter", ratio: "1", value: feed.starter },
           { label: "Flour", ratio: "5", value: feed.flour },
           { label: "Water", ratio: "5", value: feed.water },
         ].map((item) => (
-          <div key={item.label} className="min-w-0 rounded-xl bg-brand-soft px-2 py-3 text-center">
-            <dt className="text-sm text-secondary-text">{item.label}</dt>
-            <dd className="num mt-1 break-words text-[22px] leading-tight font-semibold tracking-tight text-[var(--brand-soft-foreground)] lg:text-2xl">
-              {g(item.value)}
-            </dd>
-            <dd className="mt-1 text-xs text-secondary-text">{item.ratio} {item.ratio === "1" ? "part" : "parts"}</dd>
+          <div key={item.label} className="sw-feed-cell">
+            <dt className="micro">{item.label}</dt>
+            <dd className="sw-feed-value">{g(item.value)}</dd>
+            <dd className="sw-feed-ratio">{item.ratio} {item.ratio === "1" ? "part" : "parts"}</dd>
           </div>
         ))}
       </dl>
-      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline py-2.5">
+      <div className="sw-feed-total">
         <span>Total overnight build</span>
-        <strong className="num text-xl">{g(feed.total)}</strong>
+        <strong className="num">{g(feed.total)}</strong>
       </div>
-      <p className="pt-3 text-[15px] leading-relaxed text-secondary-text">
-        Use <strong className="text-foreground">{g(feed.target)}</strong> for the dough and leave{" "}
-        <strong className="text-foreground">{g(feed.reserve)}</strong> in the jar for next time.
+      <p className="sw-feed-note">
+        Use <strong className="num text-foreground">{g(feed.target)}</strong> for the dough and leave{" "}
+        <strong className="num text-foreground">{g(feed.reserve)}</strong> in the jar for next time.
       </p>
     </div>
   );
@@ -202,10 +190,10 @@ export function FeedResult({ feed, testId }: { feed: OvernightFeed; testId?: str
 
 export function RampTable({ days, highlightDay }: { days: RampDay[]; highlightDay?: number }) {
   return (
-    <table className="w-full table-fixed text-left text-[15px]">
+    <table className="sw-ramp-table w-full table-fixed text-left text-[13px]">
       <caption className="sr-only">Daily no-discard 1:1:1 starter feedings in grams</caption>
       <thead>
-        <tr className="border-b border-hairline text-xs text-secondary-text">
+        <tr className="border-b border-hairline text-secondary-text">
           <th scope="col" className="w-[19%] py-2 pr-1 font-medium">Day</th>
           <th scope="col" className="px-1 py-2 text-right font-medium">Starter</th>
           <th scope="col" className="px-1 py-2 text-right font-medium">Water</th>
@@ -216,7 +204,7 @@ export function RampTable({ days, highlightDay }: { days: RampDay[]; highlightDa
       <tbody>
         {days.map((day) => (
           <tr key={day.day} className={cn("border-b border-hairline last:border-b-0", highlightDay === day.day && "bg-brand-soft")}>
-            <th scope="row" className="py-3 pr-1 font-medium whitespace-nowrap">Day {day.day}</th>
+            <th scope="row" className="py-3 pr-1 font-medium whitespace-nowrap">{String(day.day).padStart(2, "0")}</th>
             <td className="num px-1 py-3 text-right break-words">{number(day.starter)}</td>
             <td className="num px-1 py-3 text-right break-words">{number(day.water)}</td>
             <td className="num px-1 py-3 text-right break-words">{number(day.flour)}</td>

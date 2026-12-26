@@ -46,8 +46,8 @@ export default function EditPage() {
   const total = view && view.ok ? view.base.totalDough : null;
 
   return (
-    <div className="mx-auto max-w-[720px] px-5 pt-2 pb-16">
-      <div className="sticky top-0 z-20 -mx-5 mb-4 flex items-center justify-between bg-background/95 px-5 py-2 backdrop-blur">
+    <div className="sw-edit-page mx-auto px-4 pt-3 pb-16 lg:px-8 lg:pt-6">
+      <div className="sw-edit-toolbar">
         <button type="button" className="min-h-11 px-1" onClick={cancel}>
           ‹ Back
         </button>
@@ -56,10 +56,11 @@ export default function EditPage() {
           Done
         </button>
       </div>
-      <RecipeFields mode="page" />
+      <div className="sw-edit-fields"><RecipeFields mode="page" /></div>
       {error ? <p className="mt-4 text-sm text-destructive">! {error}</p> : null}
-      <p className="mt-4 text-sm text-secondary-text">
-        Base total {total === null ? "—" : formatWeight(total, app.settings)}
+      <p className="sw-edit-total">
+        <span>Base total</span>
+        <strong className="num">{total === null ? "—" : formatWeight(total, app.settings)}</strong>
       </p>
       <div className="mt-6 flex gap-2">
         <Button variant="outline" className="flex-1" onClick={cancel}>

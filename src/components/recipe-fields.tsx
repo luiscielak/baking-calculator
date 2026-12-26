@@ -166,7 +166,7 @@ export function RecipeFields({ mode }: { mode: "inline" | "page" }) {
 
 function Labeled({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid items-center gap-2 border-b border-hairline py-2 sm:grid-cols-[160px_minmax(0,1fr)]">
+    <div className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-center gap-2 border-b border-hairline py-2 sm:grid-cols-[160px_minmax(0,1fr)]">
       <span className="text-[15px]">{label}</span>
       {children}
     </div>

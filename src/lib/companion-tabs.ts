@@ -5,8 +5,8 @@ import { useSyncExternalStore } from "react";
 export type CompanionTab = "starter" | "recipe" | "calculator";
 
 export const COMPANION_TABS: { id: CompanionTab; label: string }[] = [
-  { id: "starter", label: "Starter Guide" },
-  { id: "recipe", label: "Recipe + Video" },
+  { id: "starter", label: "Starter" },
+  { id: "recipe", label: "Recipe" },
   { id: "calculator", label: "Calculator" },
 ];
 

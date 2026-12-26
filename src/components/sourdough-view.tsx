@@ -50,7 +50,7 @@ export function SourdoughView() {
 
   return (
     <>
-      <div className="mx-auto max-w-[640px] px-5 pt-2 pb-5 lg:hidden">
+      <div className="sw-calc-mobile mx-auto max-w-[640px] px-4 pt-3 pb-0 lg:hidden">
         <TextTabs
           label="Recipe mode"
           value="sourdough"
@@ -93,7 +93,7 @@ export function SourdoughView() {
         ) : null}
         <ScaleRow session={session} settings={app.settings} />
         <div className="pt-4"><JumpToFeed /></div>
-        <section className="pt-4">
+        <section className="sw-calc-ledger mt-4">
           <div className="mb-1 flex items-baseline justify-between">
             <Micro>Ingredients</Micro>
             <span className="text-xs text-muted-foreground">({app.settings.unit})</span>
@@ -104,7 +104,7 @@ export function SourdoughView() {
             <>
               {model.error ? <p className="mb-2 text-sm text-destructive">! {model.error}</p> : null}
               <IngredientList lines={model.view?.lines ?? placeholderLines(session)} view={model.view} settings={app.settings} changed={session.changed} invalid={invalid} />
-              <div className="flex items-baseline justify-between py-3">
+              <div className="sw-calc-total flex items-baseline justify-between py-3">
                 <span className="font-semibold">Total dough</span>
                 <span className="num text-[26px] font-semibold tracking-tight">
                   {model.view ? formatWeight(model.view.totalDough, app.settings) : "—"}
@@ -129,7 +129,8 @@ export function SourdoughView() {
         </Button>
       </div>
 
-      <div className="mx-auto hidden max-w-[1200px] lg:block">
+      <div className="sw-calc-desktop-wrap mx-auto hidden max-w-[1200px] px-8 pt-8 lg:block">
+      <div className="sw-calc-desktop">
         <div className="grid grid-cols-[minmax(0,42%)_minmax(0,58%)]">
           <div className="border-r border-hairline px-8 py-6">
             <Micro>Recipe</Micro>
@@ -199,6 +200,7 @@ export function SourdoughView() {
             <Button onClick={() => setSaveOpen(true)}>Save as new recipe</Button>
           </div>
         </div>
+      </div>
       </div>
 
       <CalculatorFeed />
@@ -297,7 +299,7 @@ function IngredientList({
           <div key={line.key} className={cn("flex items-baseline justify-between gap-3 border-b border-hairline py-3", marked && "changed-flash")} aria-label={label}>
             <div>
               <p>{line.name}</p>
-              {line.detail ? <p className="text-xs text-muted-foreground">{line.detail}</p> : null}
+              {line.detail ? <p className="num text-xs text-muted-foreground">{line.detail}</p> : null}
             </div>
             <p className="num text-[22px] font-medium tracking-tight">
               {invalid || !view ? "—" : formatWeight(line.grams, settings)}
@@ -326,7 +328,7 @@ function ResultsTable({
 }) {
   const lines = model.view?.lines ?? placeholderLines(session);
   return (
-    <table className="w-full">
+    <table className="sw-calc-table w-full">
       <thead>
         <tr className="text-left text-[11px] tracking-widest text-secondary-text uppercase">
           <th className="py-2 font-semibold">Ingredient</th>
@@ -339,7 +341,7 @@ function ResultsTable({
           <tr key={line.key} className="border-t border-hairline">
             <td className="py-3">
               {line.name}
-              {line.detail ? <span className="ml-2 text-xs text-muted-foreground">({line.detail})</span> : null}
+              {line.detail ? <span className="num ml-2 text-xs text-muted-foreground">({line.detail})</span> : null}
               {session.changed.includes(line.key) && !invalid ? <span className="ml-1 text-[var(--brand-soft-foreground)]">•</span> : null}
             </td>
             <td className="num py-3 text-right text-[19px] font-medium">
@@ -422,7 +424,7 @@ function Hero({
   const view = model.view;
   const option = session.flourOption === "custom" ? "Custom blend" : `Opt ${session.flourOption}`;
   return (
-    <div className="flex items-end justify-between gap-6 border-b border-foreground pb-4">
+    <div className="sw-calc-hero flex items-end justify-between gap-6 pb-4">
       <div>
         <span className="micro">
           Total dough · {session.pending.loaves ? "—" : formatLoafCount(session.loaves)} · {view ? formatFactor(view.factor) : "—"}
@@ -469,7 +471,7 @@ function RatioBlock({
   const view = model.view;
   const disabled = !view;
   return (
-    <section className="border-t border-hairline pt-4">
+    <section className="sw-calc-ratios mt-4 border-t border-hairline pt-4">
       <Micro className="mb-2">Ratios & controls</Micro>
       <div className="flex items-center justify-between gap-3 py-2">
         <div>
@@ -479,7 +481,7 @@ function RatioBlock({
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full text-sm hover:bg-muted"
+            className="grid size-11 place-items-center rounded-[2px] text-sm hover:bg-muted"
             aria-expanded={help}
             aria-controls="basis-help"
             onClick={() => setHelp(!help)}
@@ -530,11 +532,11 @@ function RatioBlock({
           <p className="text-sm text-secondary-text">
             Flour blend · {session.includeStarter ? "share of total flour" : "share of added flour"}
           </p>
-          <div className="mt-2 flex h-1 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          <div className="mt-2 flex h-1 gap-0.5 overflow-hidden rounded-[2px] bg-muted" aria-hidden="true">
             {view.blend.map((line, index) => (
               <span
                 key={line.key}
-                className="h-full rounded-full"
+                className="h-full rounded-[2px]"
                 style={{
                   width: `${Math.max(0, line.pct) * 100}%`,
                   background: line.key === "starter-flour" ? "var(--input)" : "var(--brand)",
@@ -589,7 +591,7 @@ function RatioButton({
     >
       <span>
         {label}
-        {caption ? <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{caption}</span> : null}
+        {caption ? <span className="num mt-0.5 block text-xs font-normal text-muted-foreground">{caption}</span> : null}
       </span>
       <span className={cn("num text-xl font-medium", accent && "text-2xl font-semibold text-[var(--brand)]")}>
         {value}
@@ -621,7 +623,7 @@ function SummaryBar({
     <div
       role="status"
       aria-label="Scaled grams summary"
-      className="fixed inset-x-0 bottom-14 z-20 border-t border-hairline bg-background px-5 py-2 lg:hidden"
+      className="sw-summary fixed inset-x-0 bottom-14 z-20 border-t border-[var(--frame)] bg-card px-4 py-2 lg:hidden"
     >
       <button type="button" className="flex min-h-11 w-full items-center justify-between" aria-expanded={expanded} onClick={onToggle}>
         <span className="micro">

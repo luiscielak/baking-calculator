@@ -1,23 +1,26 @@
 import Image from "next/image";
-import starter from "../../../public/images/rye-starter.webp";
-import dough from "../../../public/images/folded-dough.webp";
-import banneton from "../../../public/images/dough-in-banneton.webp";
-import loaf from "../../../public/images/baked-loaf.webp";
-import crumb from "../../../public/images/sliced-loaf.webp";
+// Serve the original files directly from the public directory under the app's base path.
+const starter = { src: "/sourdough/images/rye-starter.webp", width: 1039, height: 1200 };
+const dough = { src: "/sourdough/images/folded-dough.webp", width: 1200, height: 900 };
+const banneton = { src: "/sourdough/images/dough-in-banneton.webp", width: 1200, height: 900 };
+const loaf = { src: "/sourdough/images/baked-loaf.webp", width: 1200, height: 870 };
+const crumb = { src: "/sourdough/images/sliced-loaf.webp", width: 1200, height: 860 };
 import { cn } from "@/lib/utils";
 
 export function StarterPhoto() {
   return (
-    <figure className="mb-5 flex items-center gap-4 overflow-hidden rounded-2xl border border-hairline bg-card p-2 lg:mb-7 lg:p-3">
-      <Image
-        src={starter}
-        alt="Rye sourdough starter with small bubbles in a glass jar"
-        unoptimized
-        className="h-28 w-28 shrink-0 rounded-xl object-cover object-[center_75%] lg:h-40 lg:w-40"
-      />
-      <figcaption className="min-w-0 pr-2">
-        <p className="serif-title text-xl lg:text-2xl">Rye starter</p>
-        <p className="mt-1 text-sm leading-relaxed text-secondary-text">Mark the level after each feeding to track the rise.</p>
+    <figure className="sw-figure sw-starter-photo">
+      <div className="sw-photo-frame">
+        <Image
+          src={starter}
+          alt="Rye sourdough starter with small bubbles in a glass jar"
+          unoptimized
+          priority
+          className="sw-photo sw-starter-image"
+        />
+      </div>
+      <figcaption className="sw-caption">
+        <span>FIG. 01 — ACTIVE RYE STARTER</span>
       </figcaption>
     </figure>
   );
@@ -25,38 +28,49 @@ export function StarterPhoto() {
 
 export function RecipeLoafPhoto() {
   return (
-    <figure className="shrink-0">
-      <Image
-        src={loaf}
-        alt="Freshly baked Sourdough OG loaf with a deep golden crust"
-        unoptimized
-        className="h-24 w-24 rounded-2xl border border-hairline object-cover lg:h-32 lg:w-44"
-      />
+    <figure className="sw-figure sw-loaf-photo">
+      <div className="sw-photo-frame">
+        <Image
+          src={loaf}
+          alt="Freshly baked Sourdough OG loaf with a deep golden crust"
+          unoptimized
+          className="sw-photo"
+        />
+      </div>
+      <figcaption className="sw-caption">FIG. 02 — BAKED LOAF</figcaption>
     </figure>
   );
 }
 
 const PROCESS = [
-  { src: dough, alt: "Sourdough folded into a smooth, tight ball on the counter", caption: "Folded dough" },
-  { src: banneton, alt: "Floured sourdough resting seam-side up in a banneton", caption: "Proofing in a banneton" },
-  { src: crumb, alt: "Sliced sourdough showing an airy, open crumb", caption: "Sliced loaf" },
+  { src: dough, alt: "Sourdough folded into a smooth, tight ball on the counter", caption: "FIG. 03 — FOLDED DOUGH" },
+  { src: banneton, alt: "Floured sourdough resting seam-side up in a banneton", caption: "FIG. 04 — BANNETON" },
+  { src: crumb, alt: "Sliced sourdough showing an airy, open crumb", caption: "FIG. 05 — SLICED LOAF" },
 ];
 
 export function RecipePhotoGallery() {
   return (
-    <section aria-labelledby="recipe-photos-heading" className="mt-6 lg:mt-10">
-      <h2 id="recipe-photos-heading" className="serif-title mb-4 text-[28px]">Dough, proofing, and crumb</h2>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-6">
+    <section aria-labelledby="recipe-photos-heading" className="sw-gallery-section">
+      <div className="sw-section-head">
+        <div>
+          <p className="micro">Visual reference</p>
+          <h2 id="recipe-photos-heading">Dough, proofing, and crumb</h2>
+        </div>
+        <span className="micro">FIG. 03–05</span>
+      </div>
+      <div className="sw-gallery">
         {PROCESS.map((photo, index) => (
-          <figure key={photo.caption} className={cn("min-w-0 overflow-hidden rounded-2xl border border-hairline bg-card", index === 2 && "col-span-2 lg:col-span-1")}>
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              unoptimized
-              loading="lazy"
-              className={cn("w-full object-cover", index === 2 ? "aspect-[16/10] lg:aspect-[4/3]" : "aspect-[4/3]")}
-            />
-            <figcaption className="px-3 py-2.5 text-sm text-secondary-text">{photo.caption}</figcaption>
+          <figure key={photo.caption} className={cn("sw-figure", index === 2 && "sw-gallery-last")}>
+            <div className="sw-photo-frame">
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                unoptimized
+                loading="lazy"
+                className="sw-photo"
+              />
+            </div>
+            <figcaption className="sw-caption">{photo.caption}</figcaption>
           </figure>
         ))}
       </div>

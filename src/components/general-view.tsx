@@ -179,7 +179,7 @@ export function GeneralView() {
                   </label>
                   <select
                     id="limiting"
-                    className="min-h-11 w-full rounded-xl border border-[var(--input)] bg-transparent px-3"
+                    className="min-h-11 w-full rounded-[2px] border border-[var(--input)] bg-transparent px-3"
                     value={session.limitingId}
                     onChange={(event) => baker.setLimitingId(event.target.value)}
                   >

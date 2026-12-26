@@ -1,13 +1,14 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./swiss.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-serif: var(--font-inter), "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", "SF Mono", ui-monospace, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -32,146 +33,178 @@
   --color-thumb: var(--thumb);
   --color-brand-soft: var(--brand-soft);
   --color-success: var(--success);
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
 }
 
+/* Atelier workspace palette with Konstrukt's flat, architectural geometry. */
 :root {
-  --background: #faf9f7;
-  --foreground: #1c1917;
-  --card: #ffffff;
-  --card-foreground: #1c1917;
-  --popover: #ffffff;
-  --popover-foreground: #1c1917;
-  --primary: #1c1917;
-  --primary-foreground: #fafaf9;
-  --primary-hover: #292524;
-  --secondary: #f3f1ed;
-  --secondary-foreground: #1c1917;
-  --muted: #f3f1ed;
-  --muted-foreground: #6b6560;
-  --secondary-text: #57534e;
-  --accent: #f3f1ed;
-  --accent-foreground: #1c1917;
-  --brand: #b45309;
-  --brand-hover: #92400e;
-  --brand-soft: #fbf1e6;
-  --brand-soft-foreground: #9a4508;
-  --brand-foreground: #ffffff;
-  --hairline: #e7e3dd;
-  --border: #e7e3dd;
-  --input: #8a837b;
-  --ring: #b45309;
-  --thumb: #ffffff;
-  --destructive: #b91c1c;
-  --destructive-bg: #fef2f2;
-  --success: #166534;
-  --success-bg: #f0fdf4;
-  --warning: #92400e;
-  --warning-bg: #fffbeb;
-  --page: #f1eee9;
-  --shadow-thumb: 0 1px 2px rgba(28, 25, 23, 0.1), 0 0 0 0.5px rgba(28, 25, 23, 0.04);
-  --shadow-md: 0 6px 16px -6px rgba(28, 25, 23, 0.14);
-  --shadow-lg: 0 24px 48px -16px rgba(28, 25, 23, 0.22);
-  --radius: 0.75rem;
+  --background: #F4F5F6;
+  --foreground: #0A0A0A;
+  --card: #FFFFFF;
+  --card-foreground: #0A0A0A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0A0A0A;
+  --primary: #0A0A0A;
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #27272A;
+  --secondary: #F4F5F6;
+  --secondary-foreground: #0A0A0A;
+  --muted: #F4F5F6;
+  --muted-foreground: #52525B;
+  --secondary-text: #52525B;
+  --accent: #F4F5F6;
+  --accent-foreground: #0A0A0A;
+  --brand: #057079;
+  --brand-hover: #045B62;
+  --brand-soft: #E8F3F4;
+  --brand-soft-foreground: #057079;
+  --brand-foreground: #FFFFFF;
+  --hairline: #E5E7EB;
+  --border: #E5E7EB;
+  --border-strong: #D4D4D8;
+  --frame: #0A0A0A;
+  --input: #71717A;
+  --ring: #057079;
+  --thumb: #FFFFFF;
+  --destructive: #9B1C1C;
+  --destructive-bg: #FDECEC;
+  --success: #1F6B45;
+  --success-bg: #E6F4EC;
+  --warning: #92400E;
+  --warning-bg: #FEF3C7;
+  --page: #F4F5F6;
+  --shadow-thumb: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --radius: 2px;
   color-scheme: light;
 }
 
 .dark {
-  --background: #141210;
-  --foreground: #f5f3f0;
-  --card: #1c1917;
-  --card-foreground: #f5f3f0;
-  --popover: #1c1917;
-  --popover-foreground: #f5f3f0;
-  --primary: #f5f3f0;
-  --primary-foreground: #1c1917;
-  --primary-hover: #e7e5e4;
-  --secondary: #292524;
-  --secondary-foreground: #f5f3f0;
-  --muted: #292524;
-  --muted-foreground: #a8a29e;
-  --secondary-text: #c9c3bc;
-  --accent: #292524;
-  --accent-foreground: #f5f3f0;
-  --brand: #e8a25a;
-  --brand-hover: #f0b574;
-  --brand-soft: #3a2a1c;
-  --brand-soft-foreground: #f0b574;
-  --brand-foreground: #1c1917;
-  --hairline: #2e2a27;
-  --border: #2e2a27;
-  --input: #8a837b;
-  --ring: #e8a25a;
-  --thumb: #3a3531;
-  --destructive: #fca5a5;
-  --destructive-bg: #3b1a1a;
-  --success: #86efac;
-  --success-bg: #14301f;
-  --warning: #fcd34d;
-  --warning-bg: #3a2e10;
-  --page: #0c0b0a;
-  --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 24px 48px -16px rgba(0, 0, 0, 0.7);
+  --background: #0D0E10;
+  --foreground: #F4F4F5;
+  --card: #141619;
+  --card-foreground: #F4F4F5;
+  --popover: #141619;
+  --popover-foreground: #F4F4F5;
+  --primary: #F4F4F5;
+  --primary-foreground: #0D0E10;
+  --primary-hover: #E4E4E7;
+  --secondary: #1B1E23;
+  --secondary-foreground: #F4F4F5;
+  --muted: #1B1E23;
+  --muted-foreground: #A1A1AA;
+  --secondary-text: #A1A1AA;
+  --accent: #1B1E23;
+  --accent-foreground: #F4F4F5;
+  --brand: #2BA8B3;
+  --brand-hover: #45BCC6;
+  --brand-soft: rgba(43, 168, 179, 0.14);
+  --brand-soft-foreground: #2BA8B3;
+  --brand-foreground: #0D0E10;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --frame: rgba(255, 255, 255, 0.28);
+  --input: #71717A;
+  --ring: #2BA8B3;
+  --thumb: #1B1E23;
+  --destructive: #FCA5A5;
+  --destructive-bg: rgba(248, 113, 113, 0.14);
+  --success: #34D399;
+  --success-bg: rgba(52, 211, 153, 0.14);
+  --warning: #FBBF24;
+  --warning-bg: rgba(251, 191, 36, 0.14);
+  --page: #0D0E10;
   color-scheme: dark;
 }
 
 @layer base {
-  * {
+  *, *::before, *::after {
     border-color: var(--border);
   }
   html {
     font-family: var(--font-sans);
+    background: var(--background);
   }
   body {
     background: var(--background);
     color: var(--foreground);
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
   ::selection {
     background: var(--brand-soft);
     color: var(--foreground);
   }
+  table {
+    border-collapse: collapse;
+  }
+  thead th {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  td.num, tbody th {
+    font-family: var(--font-mono);
+  }
+  input[inputmode="decimal"], input[inputmode="numeric"], select {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 @layer components {
   .micro {
-    font-size: 11px;
-    line-height: 14px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--secondary-text);
+    font-variant-numeric: tabular-nums;
   }
   .serif-title {
-    font-family: var(--font-serif);
-    font-weight: 500;
+    font-family: var(--font-sans);
+    font-weight: 600;
     letter-spacing: -0.02em;
-    line-height: 1.05;
+    line-height: 1.08;
   }
   .underline-field {
     display: flex;
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    border-bottom: 1.5px solid var(--input);
+    border-bottom: 1px solid var(--input);
     background: transparent;
   }
   .underline-field:hover {
     border-bottom-color: var(--foreground);
   }
   .underline-field:focus-within {
-    border-bottom: 2px solid var(--brand);
-    outline: none;
+    border-bottom-color: var(--brand);
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
   }
   .underline-field input {
     width: 100%;
@@ -184,57 +217,54 @@
     outline: none;
     font-variant-numeric: tabular-nums;
   }
+  .underline-field input[inputmode="decimal"],
+  .underline-field input[inputmode="numeric"],
+  .underline-field > span {
+    font-family: var(--font-mono);
+  }
   .underline-field input:focus-visible {
     outline: none;
   }
   .underline-field.is-error {
-    border-bottom: 2px solid var(--destructive);
+    border-bottom: 1px solid var(--destructive);
+    outline: 1px solid var(--destructive);
   }
   .num {
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 }
 
+/* Shared geometry across the calculator, editor, and secondary routes. */
+body *, body *::before, body *::after {
+  border-radius: 2px;
+  box-shadow: none;
+  text-shadow: none;
+}
+body [role="dialog"] {
+  border: 1px solid var(--frame);
+}
+body [role="listbox"], body [role="menu"] {
+  border-color: var(--frame);
+}
+
 @keyframes bc-flash {
-  from {
-    background: var(--brand-soft);
-  }
-  to {
-    background: transparent;
-  }
+  from { background: var(--brand-soft); }
+  to { background: transparent; }
 }
 .changed-flash {
   animation: bc-flash 600ms ease-out;
 }
-
-@keyframes bc-shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
 .skeleton {
-  position: relative;
-  overflow: hidden;
   background: var(--muted);
-  border-radius: 6px;
+  border: 1px solid var(--hairline);
 }
-.skeleton::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-  animation: bc-shimmer 1.4s infinite;
-}
+
 
 @media (prefers-reduced-motion: reduce) {
-  .changed-flash,
-  .skeleton::after {
-    animation: none;
-  }
-  .active\:scale-\[0\.975\]:active {
-    transform: none;
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

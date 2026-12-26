@@ -134,10 +134,10 @@ export function Stepper({
 
   return (
     <div>
-      <div className="inline-flex items-center gap-1.5 rounded-full bg-muted p-[3px]">
+      <div className="sw-stepper">
         <button
           type="button"
-          className="flex size-11 items-center justify-center rounded-full bg-thumb text-xl shadow-[var(--shadow-thumb)] active:scale-[0.92] motion-reduce:transform-none disabled:opacity-40"
+          className="sw-stepper-button"
           aria-label={`Decrease ${label}`}
           disabled={decreaseDisabled}
           onPointerDown={() => start(-1)}
@@ -147,7 +147,7 @@ export function Stepper({
         >
           −
         </button>
-        <div className={cn("underline-field w-16 border-b-0", error && "is-error")}>
+        <div className={cn("underline-field sw-calc-step-field", error && "is-error")}>
           <input
             aria-label={label}
             aria-invalid={error ? true : undefined}
@@ -156,7 +156,7 @@ export function Stepper({
             value={draft.shown}
             autoFocus={autoFocus}
             data-autofocus={autoFocus ? "" : undefined}
-            className="text-center text-xl font-semibold"
+            className="text-center text-lg font-semibold"
             onChange={(event) => {
               draft.set(event.target.value);
               onChange(event.target.value);
@@ -177,7 +177,7 @@ export function Stepper({
         </div>
         <button
           type="button"
-          className="flex size-11 items-center justify-center rounded-full bg-thumb text-xl shadow-[var(--shadow-thumb)] active:scale-[0.92] motion-reduce:transform-none"
+          className="sw-stepper-button"
           aria-label={`Increase ${label}`}
           onPointerDown={() => start(1)}
           onPointerUp={stop}
@@ -209,14 +209,14 @@ export function SwitchControl({
       aria-label={label}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "relative inline-flex h-11 w-14 items-center rounded-full px-1",
+        "relative inline-flex h-11 w-14 shrink-0 items-center rounded-[2px] px-[7px]",
         checked ? "justify-end" : "justify-start",
       )}
     >
       <span
-        className={cn("absolute inset-x-1 top-2 h-7 rounded-full", checked ? "bg-[var(--brand)]" : "bg-[var(--input)]")}
+        className={cn("absolute inset-x-1 top-2 h-7 rounded-[2px]", checked ? "bg-[var(--brand)]" : "bg-[var(--input)]")}
       />
-      <span className="relative size-[22px] rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.2)]" />
+      <span className="relative size-[22px] rounded-[2px] bg-white" />
     </button>
   );
 }
@@ -265,7 +265,7 @@ export function TextTabs<T extends string>({
           >
             {tab.label}
             {selected ? (
-              <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[var(--brand)]" />
+              <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-[2px] bg-[var(--brand)]" />
             ) : null}
           </button>
         );
@@ -300,7 +300,7 @@ export function ChoiceGroup<T extends string>({
             aria-checked={selected}
             tabIndex={selected ? 0 : -1}
             data-choice={option.id}
-            className="flex min-h-11 items-center gap-3 rounded-xl px-1 text-left"
+            className="flex min-h-11 items-center gap-3 rounded-[2px] px-1 text-left"
             onClick={() => onChange(option.id)}
             onKeyDown={(event) => {
               const index = options.findIndex((item) => item.id === value);
@@ -314,14 +314,12 @@ export function ChoiceGroup<T extends string>({
             }}
           >
             <span
-              className="grid size-5 place-items-center rounded-full border-[1.5px] border-[var(--input)]"
-              style={
-                selected
-                  ? { borderColor: "var(--brand)", background: "radial-gradient(circle, var(--brand) 0 5px, transparent 6px)" }
-                  : undefined
-              }
+              className="grid size-5 shrink-0 place-items-center border border-[var(--input)]"
+              style={selected ? { borderColor: "var(--primary)", background: "var(--primary)" } : undefined}
               aria-hidden="true"
-            />
+            >
+              {selected ? <span className="block size-2 bg-[var(--primary-foreground)]" /> : null}
+            </span>
             <span className={cn("text-[15px]", selected && "font-semibold")}>
               {option.label}
               {option.detail ? <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{option.detail}</span> : null}
@@ -343,7 +341,7 @@ export function FlourOptions({
   onChange: (id: "A" | "B" | "C") => void;
 }) {
   return (
-    <div role="radiogroup" aria-label="Flour option" className="flex gap-1 rounded-2xl bg-muted p-1">
+    <div role="radiogroup" aria-label="Flour option" className="sw-segments sw-flour-options">
       {options.map((option, index) => {
         const selected = option.id === value;
         const anySelected = options.some((item) => item.id === value);
@@ -355,12 +353,7 @@ export function FlourOptions({
             aria-checked={selected}
             tabIndex={selected || (!anySelected && index === 0) ? 0 : -1}
             data-choice={option.id}
-            className={cn(
-              "flex min-h-[54px] flex-1 flex-col items-center justify-center rounded-xl px-1 text-center",
-              selected
-                ? "bg-thumb font-semibold text-foreground shadow-[var(--shadow-thumb),inset_0_0_0_1.5px_var(--brand)]"
-                : "font-semibold text-secondary-text",
-            )}
+            className={cn("sw-segment sw-flour-option", selected && "is-selected")}
             onClick={() => onChange(option.id as "A" | "B" | "C")}
             onKeyDown={(event) => {
               const found = options.findIndex((item) => item.id === value);
@@ -374,13 +367,8 @@ export function FlourOptions({
               focusInGroup(event.currentTarget.parentElement, `[data-choice="${cssEscape(target.id)}"]`);
             }}
           >
-            {option.id}
-            <small
-              className={cn(
-                "mt-0.5 text-[11px] font-medium leading-tight",
-                selected ? "text-[var(--brand-soft-foreground)]" : "text-secondary-text",
-              )}
-            >
+            <span className="sw-flour-letter">{option.id}</span>
+            <small className="sw-flour-subtitle">
               {option.subtitle}
             </small>
           </button>

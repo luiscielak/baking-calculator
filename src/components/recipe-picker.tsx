@@ -65,7 +65,7 @@ export function RecipePicker({
           id={listId}
           role="listbox"
           aria-label={label}
-          className="absolute z-20 mt-2 max-h-80 w-full min-w-[240px] overflow-auto rounded-2xl border border-hairline bg-card p-1.5 shadow-[var(--shadow-md)]"
+          className="absolute z-20 mt-2 max-h-80 w-full min-w-[240px] overflow-auto rounded-[2px] border border-hairline bg-card p-1.5"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.preventDefault();
@@ -103,7 +103,7 @@ export function RecipePicker({
                     role="option"
                     aria-selected={selected}
                     className={cn(
-                      "flex min-h-11 w-full items-center justify-between rounded-lg px-2.5 text-left",
+                      "flex min-h-11 w-full items-center justify-between rounded-[2px] px-2.5 text-left",
                       index === active && "bg-muted",
                       selected && "font-semibold text-[var(--brand-soft-foreground)]",
                     )}

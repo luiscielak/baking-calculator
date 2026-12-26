@@ -40,14 +40,14 @@ export function RecipesView() {
   return (
     <div className="mx-auto max-w-[1100px] px-5 pt-2 pb-28 lg:px-8 lg:pt-8">
       <div className="mb-4 flex items-center gap-3 lg:hidden">
-        <Link href="/#calculator" className="grid size-11 place-items-center rounded-full hover:bg-muted" aria-label="Back">
+        <Link href="/#calculator" className="grid size-11 place-items-center rounded-[2px] hover:bg-muted" aria-label="Back">
           ‹
         </Link>
         <h1 className="serif-title text-[32px]">Recipes</h1>
       </div>
       <h1 className="serif-title mb-4 hidden text-[32px] lg:block">Recipes</h1>
       {app.corrupt.length > 0 ? (
-        <div className="mb-4 rounded-2xl border border-destructive bg-[var(--destructive-bg)] px-4 py-3 text-sm text-destructive" role="alert">
+        <div className="mb-4 rounded-[2px] border border-destructive bg-[var(--destructive-bg)] px-4 py-3 text-sm text-destructive" role="alert">
           <p>! Couldn&apos;t load &ldquo;{app.corrupt[0].name}&rdquo;. It may be corrupted.</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button
@@ -155,7 +155,7 @@ export function RecipesView() {
                   </button>
                   <button
                     type="button"
-                    className="grid size-11 place-items-center rounded-full"
+                    className="grid size-11 place-items-center rounded-[2px]"
                     aria-haspopup="menu"
                     aria-expanded={menu === recipe.id}
                     aria-label={`Actions for ${recipe.name}`}
@@ -168,7 +168,7 @@ export function RecipesView() {
                   </Button>
                 </div>
                 {menu === recipe.id ? (
-                  <div role="menu" className="mb-2 rounded-2xl border border-hairline bg-card p-1 shadow-[var(--shadow-md)]" aria-label={`${recipe.name} actions`}>
+                  <div role="menu" className="mb-2 rounded-[2px] border border-hairline bg-card p-1" aria-label={`${recipe.name} actions`}>
                     <MenuItem label="Rename" onClick={() => { setMenu(null); setRenameId(recipe.id); }} />
                     <MenuItem label="Duplicate" onClick={() => { setMenu(null); baker.duplicateRecipe(recipe.id); }} />
                     <MenuItem label="Delete" onClick={() => { setMenu(null); setDeleteId(recipe.id); }} />
@@ -239,7 +239,7 @@ function RecipeRow({ recipe, onOpen }: { recipe: Recipe; onOpen: () => void }) {
 
 function MenuItem({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" role="menuitem" className="flex min-h-11 w-full items-center rounded-xl px-3 text-left hover:bg-muted" onClick={onClick}>
+    <button type="button" role="menuitem" className="flex min-h-11 w-full items-center rounded-[2px] px-3 text-left hover:bg-muted" onClick={onClick}>
       {label}
     </button>
   );
