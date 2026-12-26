@@ -1,6 +1,7 @@
 "use client";
 
 import { GeneralView } from "@/components/general-view";
+import { CalculatorSwitcher } from "./calculator-switcher";
 import { SourdoughView } from "@/components/sourdough-view";
 import { COMPANION_TABS, useCompanionHash, useCompanionTab } from "@/lib/companion-tabs";
 import { StarterGuide } from "./starter-guide";
@@ -21,7 +22,7 @@ export function Companion() {
           hidden={active !== tab.id}
         >
           {tab.id === "calculator" ? (
-            pizzaCalculator ? <GeneralView embedded /> : <SourdoughView includePizza />
+            <><CalculatorSwitcher pizza={pizzaCalculator} />{pizzaCalculator ? <GeneralView embedded /> : <SourdoughView includePizza />}</>
           ) : active === tab.id ? (
             tab.id === "starter" ? <StarterGuide /> : <RecipeGuide />
           ) : null}

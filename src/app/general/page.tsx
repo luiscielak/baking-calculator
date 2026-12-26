@@ -1,7 +1,6 @@
-"use client";
+import { redirect } from "next/navigation";
 
-import { GeneralView } from "@/components/general-view";
-
+// Preserve old bookmarks while removing the separate General section.
 export default function GeneralPage() {
-  return <GeneralView />;
+  redirect("/#pizza-calculator");
 }

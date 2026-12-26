@@ -12,6 +12,7 @@ import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
 import type { FlourOptionId } from "@/lib/types";
 import { g, loafText } from "@/lib/starter";
+import { portionWeight } from "@/lib/portions";
 import { cn } from "@/lib/utils";
 import { Card, LoafPicker, RecommendedFlours, useCompanionLoaves } from "./shared";
 
@@ -146,9 +147,13 @@ function SourdoughRecipe({ switcher }: { switcher: React.ReactNode }) {
                 </li>
               ))}
             </ul>
-            <div className="flex items-baseline justify-between gap-3 pt-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 pt-3">
               <span className="font-semibold">Total dough</span>
               <strong className="num text-2xl">{g(total)}</strong>
+            </div>
+            <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-brand-soft px-3 py-2.5 text-[var(--brand-soft-foreground)]">
+              <span className="font-semibold">Per loaf</span>
+              <strong className="num text-lg" data-testid="recipe-per-loaf">{g(portionWeight(total, loaves) ?? NaN)} / loaf</strong>
             </div>
             {option === "C" ? (
               <p className="mt-3 text-sm leading-relaxed text-secondary-text">

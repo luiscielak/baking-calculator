@@ -6,7 +6,7 @@ import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
 import { SOURDOUGH_OG_ID } from "@/lib/recipes";
 import { formatLoaves } from "@/lib/format";
-import { g, rampWhen, type OvernightFeed, type RampDay } from "@/lib/starter";
+import { g, type OvernightFeed, type RampStep } from "@/lib/starter";
 import { cn } from "@/lib/utils";
 
 export const MAX_LOAVES = 99;
@@ -200,10 +200,10 @@ export function FeedResult({ feed, testId }: { feed: OvernightFeed; testId?: str
   );
 }
 
-export function RampTable({ days, highlightDay }: { days: RampDay[]; highlightDay?: number }) {
+export function RampTable({ steps, highlightDay }: { steps: RampStep[]; highlightDay?: number }) {
   return (
     <table className="w-full table-fixed text-left text-[15px]">
-      <caption className="sr-only">No-discard 1:1:1 starter feedings over about a week, in grams</caption>
+      <caption className="sr-only">No-discard starter ramp over about a week, in grams. Day 1 uses water only.</caption>
       <thead>
         <tr className="border-b border-hairline text-xs text-secondary-text">
           <th scope="col" className="w-[22%] py-2 pr-1 font-medium">When</th>
@@ -213,17 +213,39 @@ export function RampTable({ days, highlightDay }: { days: RampDay[]; highlightDa
           <th scope="col" className="py-2 pl-1 text-right font-medium">Total</th>
         </tr>
       </thead>
-      <tbody>
-        {days.map((day) => (
-          <tr key={day.day} className={cn("border-b border-hairline last:border-b-0", highlightDay === day.day && "bg-brand-soft")}>
-            <th scope="row" className="py-3 pr-1 font-medium whitespace-nowrap">{rampWhen(day.day)}</th>
-            <td className="num px-1 py-3 text-right break-words">{number(day.starter)}</td>
-            <td className="num px-1 py-3 text-right break-words">{number(day.water)}</td>
-            <td className="num px-1 py-3 text-right break-words">{number(day.flour)}</td>
-            <td className="num py-3 pl-1 text-right font-semibold break-words">{number(day.total)}</td>
-          </tr>
-        ))}
-      </tbody>
+      {steps.map((item) => {
+        const highlighted = !item.ripening && highlightDay === item.feed.day;
+        return (
+          <tbody key={item.step} data-ramp-step={item.step} className={cn("border-b border-hairline last:border-b-0", highlighted && "bg-brand-soft")}>
+            {item.ripening ? (
+              <tr>
+                <th scope="row" className="pt-3 pr-1 align-top font-medium">{item.when}</th>
+                <td colSpan={4} className="pt-3 pl-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                    <span className="font-semibold">{item.title}</span>
+                    <span className="text-sm font-semibold">split if needed</span>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              <tr>
+                <th scope="row" className="pt-3 pr-1 align-top font-medium">{item.when}</th>
+                <td className="num px-1 pt-3 text-right align-top break-words">{number(item.feed.starter)}</td>
+                <td className="num px-1 pt-3 text-right align-top break-words">{number(item.feed.water)}</td>
+                <td className="num px-1 pt-3 text-right align-top break-words">{number(item.feed.flour)}</td>
+                <td className="num pt-3 pl-1 text-right align-top font-semibold break-words">{number(item.feed.total)}</td>
+              </tr>
+            )}
+            <tr>
+              <td colSpan={5} className="pt-1 pb-3 text-sm leading-relaxed">
+                {!item.ripening ? <p className="font-semibold">{item.title}</p> : null}
+                <p className="num text-secondary-text">{item.formula}</p>
+                <p className="mt-0.5 text-[var(--brand-soft-foreground)]">{item.note}</p>
+              </td>
+            </tr>
+          </tbody>
+        );
+      })}
     </table>
   );
 }

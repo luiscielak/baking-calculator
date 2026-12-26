@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { isSourdoughEmpty, viewSourdough, type IngredientLine, type SourdoughView } from "@/lib/calc";
+import { portionWeight } from "@/lib/portions";
 import {
   flourBlendPhrase,
   formatFactor,
@@ -18,7 +18,7 @@ import { sourdoughLibrary, baker } from "@/lib/store";
 import type { Settings, SourdoughSession } from "@/lib/types";
 import { useBaker } from "@/lib/use-baker";
 import { Button } from "@/components/ui/button";
-import { FlourOptions, Mark, Micro, Stepper, SwitchControl, TextTabs, UnderlineInput } from "@/components/controls";
+import { FlourOptions, Mark, Micro, Stepper, SwitchControl, UnderlineInput } from "@/components/controls";
 import { LoadingScreen } from "@/components/shell";
 import { RecipePicker } from "@/components/recipe-picker";
 import { RecipeFields } from "@/components/recipe-fields";
@@ -33,7 +33,6 @@ type Focus = "hydration" | "salt" | "starter" | "all";
 
 export function SourdoughView({ includePizza = false }: { includePizza?: boolean }) {
   const app = useBaker();
-  const router = useRouter();
   const session = app.sourdough;
   const [adjust, setAdjust] = useState<Focus | null>(null);
   const [help, setHelp] = useState(false);
@@ -68,17 +67,6 @@ export function SourdoughView({ includePizza = false }: { includePizza?: boolean
   return (
     <>
       <div className="mx-auto max-w-[640px] px-5 pt-2 pb-5 lg:hidden">
-        <TextTabs
-          label="Recipe mode"
-          value="sourdough"
-          tabs={[
-            { id: "sourdough", label: "Sourdough" },
-            { id: "general", label: "General" },
-          ]}
-          onChange={(id) => {
-            if (id === "general") router.push("/general");
-          }}
-        />
         <div className="mt-4 border-b border-hairline pb-3">
           <Micro>Recipe</Micro>
           <div className="flex items-start justify-between gap-3">
@@ -121,10 +109,16 @@ export function SourdoughView({ includePizza = false }: { includePizza?: boolean
             <>
               {model.error ? <p className="mb-2 text-sm text-destructive">! {model.error}</p> : null}
               <IngredientList lines={model.view?.lines ?? placeholderLines(session)} view={model.view} settings={app.settings} changed={session.changed} invalid={invalid} />
-              <div className="flex items-baseline justify-between py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 py-3">
                 <span className="font-semibold">Total dough</span>
                 <span className="num text-[26px] font-semibold tracking-tight">
                   {model.view ? formatWeight(model.view.totalDough, app.settings) : "—"}
+                </span>
+              </div>
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 rounded-xl bg-brand-soft px-3 py-3 text-[var(--brand-soft-foreground)]">
+                <span className="font-semibold">Per loaf</span>
+                <span className="num text-xl font-semibold" data-testid="per-loaf">
+                  {loafPortion(model, session, app.settings)}
                 </span>
               </div>
             </>
@@ -374,6 +368,11 @@ function ResultsTable({
           </td>
           <td />
         </tr>
+        <tr className="border-t border-hairline">
+          <td className="py-3 font-semibold">Per loaf</td>
+          <td className="num py-3 text-right text-lg font-semibold">{loafPortion(model, session, settings)}</td>
+          <td />
+        </tr>
       </tbody>
     </table>
   );
@@ -447,6 +446,10 @@ function Hero({
         <p className="num mt-1 text-[64px] leading-[0.95] font-semibold tracking-[-0.04em]">
           {view ? formatWeight(view.totalDough, settings, false) : "—"}
           {view ? <span className="ml-2 inline-block text-2xl font-medium tracking-normal text-secondary-text">{settings.unit}</span> : null}
+        </p>
+        <p className="num mt-3 inline-flex flex-wrap items-baseline gap-x-2 rounded-xl bg-brand-soft px-3 py-2 text-[var(--brand-soft-foreground)]">
+          <span className="text-sm font-medium">Per loaf</span>
+          <strong className="text-xl font-semibold">{loafPortion(model, session, settings)}</strong>
         </p>
         <p className="mt-1.5 text-xs text-muted-foreground">
           {option}
@@ -638,7 +641,7 @@ function SummaryBar({
     <div
       role="status"
       aria-label="Scaled grams summary"
-      className="fixed inset-x-0 bottom-14 z-20 border-t border-hairline bg-background px-5 py-2 lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-background px-5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden"
     >
       <button type="button" className="flex min-h-11 w-full items-center justify-between" aria-expanded={expanded} onClick={onToggle}>
         <span className="micro">
@@ -647,10 +650,15 @@ function SummaryBar({
         </span>
         {expanded ? <ChevronDown className="size-4" aria-hidden="true" /> : <ChevronUp className="size-4" aria-hidden="true" />}
       </button>
-      <div className="flex items-baseline gap-3">
-        <strong className="num shrink-0 text-[34px] leading-none font-[650] tracking-[-0.03em] whitespace-nowrap">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <strong className="num shrink-0 text-[32px] leading-none font-[650] tracking-[-0.03em] whitespace-nowrap">
           {view ? formatWeight(view.totalDough, settings) : "—"}
         </strong>
+        <span className="num rounded-xl bg-brand-soft px-3 py-1.5 text-lg leading-tight font-semibold text-[var(--brand-soft-foreground)]" data-testid="sticky-per-loaf">
+          {loafPortion(model, session, settings)}
+        </span>
+      </div>
+      <div className="mt-1.5 flex items-baseline gap-3">
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-secondary-text">
           {(view?.lines ?? placeholderLines(session)).map((line) => (
             <span key={line.key}>
@@ -672,6 +680,11 @@ function SummaryBar({
       ) : null}
     </div>
   );
+}
+
+function loafPortion(model: ReturnType<typeof readModel>, session: SourdoughSession, settings: Settings): string {
+  const each = model.view ? portionWeight(model.view.totalDough, session.loaves) : null;
+  return each === null ? "—" : `${formatWeight(each, settings)} / loaf`;
 }
 
 function short(name: string) {

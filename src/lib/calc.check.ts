@@ -1,3 +1,5 @@
+import { generalPortionCount, portionUnit, portionWeight } from "./portions";
+import { pizzaDough, pizzaSession } from "./pizza";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
@@ -258,5 +260,70 @@ describe("general recipes", () => {
     assert.equal(view.ok, false);
     if (view.ok) return;
     assert.match(view.error, /above 0/);
+  });
+});
+
+describe("portion weights", () => {
+  it("divides sourdough into equal loaves", () => {
+    for (const loaves of [1, 2, 3, 4]) {
+      const view = viewOption("A", loaves);
+      assert.ok(view.ok);
+      if (!view.ok) return;
+      assert.equal(view.totalDough, 761 * loaves);
+      assert.equal(portionWeight(view.totalDough, loaves), 761);
+    }
+    assert.equal(portionWeight(1500, 2), 750);
+    assert.equal(portionWeight(1512, 2), 756);
+    assert.equal(portionWeight(380.5, 0.5), 761);
+  });
+
+  it("divides pizza and general recipes by the scaled yield", () => {
+    const recipe = pizzaDough();
+    for (const balls of [1, 4, 6]) {
+      const session = pizzaSession({ balls, ballWeight: 480 });
+      const view = viewGeneral({
+        ingredients: session.ingredients,
+        baseYield: session.baseYield,
+        mode: session.scaleMode,
+        targetYield: session.targetYield,
+        targetWeight: session.targetWeight,
+        limitingId: session.limitingId,
+        limitingAmount: session.limitingAmount,
+      });
+      assert.ok(view.ok);
+      if (!view.ok) return;
+      const count = generalPortionCount(session, view.factor, true);
+      assert.equal(count, balls);
+      assert.ok(Math.abs(portionWeight(view.total, count)! - 1935.5 / 4) < 1e-9);
+    }
+    assert.equal(portionUnit(recipe.yieldLabel), "dough ball");
+    assert.equal(portionUnit("cookies"), "cookie");
+    assert.equal(portionUnit(""), "portion");
+    assert.equal(portionUnit("custom amount"), "portion");
+
+    const custom = pizzaSession({ balls: 3, ballWeight: 250 });
+    const customView = viewGeneral({
+      ingredients: custom.ingredients,
+      baseYield: custom.baseYield,
+      mode: custom.scaleMode,
+      targetYield: custom.targetYield,
+      targetWeight: custom.targetWeight,
+      limitingId: custom.limitingId,
+      limitingAmount: custom.limitingAmount,
+    });
+    assert.ok(customView.ok);
+    if (!customView.ok) return;
+    const customCount = generalPortionCount(custom, customView.factor, true);
+    assert.equal(customCount, 3);
+    assert.ok(Math.abs(portionWeight(customView.total, 3)! * 3 - customView.total) < 1e-9);
+
+    assert.equal(generalPortionCount({ scaleMode: "weight", targetYield: 4, baseYield: 12 }, 2, false), 24);
+    assert.equal(generalPortionCount({ scaleMode: "limiting", targetYield: 4, baseYield: 12 }, 0.5, false), 6);
+  });
+
+  it("does not show a portion for invalid totals or counts", () => {
+    for (const count of [0, -1, NaN, Infinity]) assert.equal(portionWeight(100, count), null);
+    for (const total of [-1, NaN, Infinity]) assert.equal(portionWeight(total, 2), null);
+    assert.equal(portionWeight(0, 2), 0);
   });
 });

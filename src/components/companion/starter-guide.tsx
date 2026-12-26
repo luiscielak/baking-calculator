@@ -3,39 +3,8 @@
 import { StarterPhoto } from "./photos";
 import { ArrowRight, Moon } from "lucide-react";
 import { selectCompanionTab } from "@/lib/companion-tabs";
-import { g, guideTarget, loafText, overnightFeed, rampDay } from "@/lib/starter";
+import { g, guideTarget, loafText, overnightFeed, STARTER_RAMP } from "@/lib/starter";
 import { Card, FeedResult, LoafPicker, RecommendedFlours, SectionIntro, useCompanionLoaves } from "./shared";
-
-const STEPS = [
-  {
-    step: 1,
-    when: "Days 1–2",
-    badge: "1–2",
-    title: "Rehydrate & wake up",
-    note: "Let it soak and rest 12–24 hrs until you see first bubbles.",
-  },
-  {
-    step: 2,
-    when: "Days 3–4",
-    badge: "3–4",
-    title: "Build volume",
-    note: "Wait 24 hrs (or until bubbly and rising) before stepping up.",
-  },
-  {
-    step: 3,
-    when: "Days 5–6",
-    badge: "5–6",
-    title: "Reach 1-loaf size",
-    note: "Enough for 1 loaf. Check for ripe cues: doubled, domed, and bubbly in 4–6 hrs.",
-  },
-  {
-    step: 4,
-    when: "Day 7+",
-    badge: "7+",
-    title: "Ripen or scale up",
-    note: "Still sluggish? Split into smaller jars and keep feeding 1:1:1 daily until it reliably doubles. Ready for a bigger bake? Feed 135 g + 135 g + 135 g = 405 g (3 loaves).",
-  },
-].map((item) => ({ ...item, feed: rampDay(item.step) }));
 
 export function StarterGuide() {
   const [loaves, setLoaves] = useCompanionLoaves();
@@ -45,7 +14,7 @@ export function StarterGuide() {
   return (
     <div className="mx-auto max-w-[1200px] px-5 pt-6 pb-28 lg:px-8 lg:pt-10 lg:pb-16">
       <SectionIntro eyebrow="From dehydrated rye starter" title="No-discard starter guide">
-        Start with 5 g of dehydrated rye starter. Building it up takes about a week. Feed 1:1:1 with equal parts starter, water, and rye flour, and give each step a day or two.
+        Start with 5 g dehydrated rye starter + 5 g water on Day 1, then add rye flour on Day 2. Building it up takes about a week.
       </SectionIntro>
       <StarterPhoto />
 
@@ -59,7 +28,7 @@ export function StarterGuide() {
               </div>
             </div>
             <ol className="mt-4">
-              {STEPS.map(({ step, when, badge, title, note, feed }) => (
+              {STARTER_RAMP.map(({ step, when, badge, title, note, feed, ripening, formula }) => (
                 <li key={step} className="flex gap-3 border-b border-hairline py-4 last:border-b-0 last:pb-0">
                   <span className="num grid h-9 min-w-9 shrink-0 place-items-center rounded-full bg-brand-soft px-1.5 text-sm font-semibold text-[var(--brand-soft-foreground)]" aria-hidden="true">
                     {badge}
@@ -67,10 +36,14 @@ export function StarterGuide() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                       <h3 className="font-semibold">{when} · {title}</h3>
-                      <p className="num font-semibold">{g(feed.total)} <span className="text-sm font-normal text-secondary-text">total</span></p>
+                      {ripening ? (
+                        <p className="font-semibold">split if needed</p>
+                      ) : (
+                        <p className="num font-semibold">{g(feed.total)} <span className="text-sm font-normal text-secondary-text">total</span></p>
+                      )}
                     </div>
                     <p className="num mt-1 text-[15px] leading-relaxed text-secondary-text">
-                      {g(feed.starter)} {step === 1 ? "dehydrated starter" : "starter"} + {g(feed.water)} water + {g(feed.flour)} rye flour
+                      {formula}
                     </p>
                     <p className="mt-1 text-sm font-medium text-[var(--brand-soft-foreground)]">{note}</p>
                   </div>

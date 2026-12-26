@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingScreen } from "@/components/shell";
 import { Overlay } from "@/components/overlay";
 import { cn } from "@/lib/utils";
+import { PIZZA_DOUGH_ID } from "@/lib/pizza";
 
 export function RecipesView() {
   const app = useBaker();
@@ -33,7 +34,7 @@ export function RecipesView() {
       router.push("/#calculator");
     } else {
       baker.loadGeneral(recipe.id);
-      router.push("/general");
+      router.push("/#pizza-calculator");
     }
   }
 
@@ -85,9 +86,6 @@ export function RecipesView() {
           <Button variant="outline" onClick={() => { baker.newSourdough(); router.push("/#calculator"); }}>
             + New sourdough
           </Button>
-          <Button variant="outline" onClick={() => { baker.newGeneral(); router.push("/general"); }}>
-            + New general
-          </Button>
         </div>
         <table className="w-full text-sm">
           <thead>
@@ -106,7 +104,7 @@ export function RecipesView() {
                   {recipe.name}
                   {recipe.builtin ? <span className="ml-2 text-xs font-normal text-muted-foreground">(built-in)</span> : null}
                 </td>
-                <td className="py-3 capitalize">{recipe.kind}</td>
+                <td className="py-3">{recipe.kind === "sourdough" ? "Sourdough" : recipe.id === PIZZA_DOUGH_ID || recipe.yieldLabel === "dough balls" ? "Pizza dough" : "Saved recipe"}</td>
                 <td className="py-3">{recipe.kind === "sourdough" ? `${recipe.baseLoaves} loaf` : `${recipe.baseYield} ${recipe.yieldLabel}`}</td>
                 <td className="py-3">{recipe.updatedAt ? formatDate(recipe.updatedAt) : "—"}</td>
                 <td className="py-3">
@@ -149,7 +147,7 @@ export function RecipesView() {
                   <button type="button" className="min-h-11 flex-1 py-2 text-left" onClick={() => open(recipe)}>
                     <span className="serif-title block text-[22px]">{recipe.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {recipe.kind === "sourdough" ? "Sourdough" : "General"}
+                      {recipe.kind === "sourdough" ? "Sourdough" : recipe.yieldLabel === "dough balls" ? "Pizza dough" : "Saved recipe"}
                       {recipe.updatedAt ? ` · ${formatDate(recipe.updatedAt)}` : ""}
                     </span>
                   </button>
@@ -181,9 +179,6 @@ export function RecipesView() {
         <div className="grid gap-2">
           <Button variant="outline" onClick={() => { baker.newSourdough(); router.push("/#calculator"); }}>
             + New sourdough recipe
-          </Button>
-          <Button variant="outline" onClick={() => { baker.newGeneral(); router.push("/general"); }}>
-            + New general recipe
           </Button>
         </div>
       </div>
