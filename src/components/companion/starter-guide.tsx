@@ -12,7 +12,7 @@ const STEPS = [
     when: "Days 1–2",
     badge: "1–2",
     title: "Rehydrate & wake up",
-    note: "Let it soak and rest 24–48 hrs until you see first bubbles.",
+    note: "Let it soak and rest 12–24 hrs until you see first bubbles.",
   },
   {
     step: 2,
