@@ -6,7 +6,7 @@ import { viewSourdough } from "@/lib/calc";
 import { selectCompanionTab } from "@/lib/companion-tabs";
 import { formatLoaves, formatWeight } from "@/lib/format";
 import { baker } from "@/lib/store";
-import { dehydratedRamp, g, loafText, overnightFeed, rampWhen } from "@/lib/starter";
+import { calculatorRamp, dehydratedRamp, g, loafText, overnightFeed, rampWhen } from "@/lib/starter";
 import { useBaker } from "@/lib/use-baker";
 import { cn } from "@/lib/utils";
 import { Card, FeedResult, LoafPicker, RampTable } from "./shared";
@@ -34,6 +34,7 @@ export function CalculatorFeed() {
   const target = valid && result.ok ? result.scaled.starter : 0;
   const feed = overnightFeed(target);
   const ramp = dehydratedRamp(target);
+  const rampSteps = calculatorRamp(target);
   const last = ramp?.[ramp.length - 1];
 
   return (
@@ -103,14 +104,14 @@ export function CalculatorFeed() {
             ) : (
               <div data-testid="calculator-ramp">
                 <p className="mb-3 text-[15px] leading-relaxed text-secondary-text">
-                  Start with 5 g dehydrated rye starter and feed 1:1:1 daily with rye flour and water. No discard.
+                  Start with 5 g dehydrated rye starter + 5 g water on Day 1, then add rye flour on Day 2. Building it up takes about a week. No discard.
                 </p>
-                {ramp && last ? (
+                {ramp && rampSteps && last ? (
                   <>
-                    <p className="mb-1 text-xs text-secondary-text">All amounts in grams. Days 1–2 start with dehydrated starter.</p>
-                    <RampTable days={ramp} highlightDay={last.day} />
+                    <p className="mb-1 text-xs text-secondary-text">All amounts in grams. Day 1 uses dehydrated starter and water only.</p>
+                    <RampTable steps={rampSteps} highlightDay={last.day} />
                     <p className="mt-3 text-[15px] leading-relaxed text-secondary-text">
-                      {rampWhen(last.day)} yields <strong className="text-foreground">{g(last.total)}</strong>, enough for {loafText(session.loaves)} ({g(target)} needed).
+                      {last.day >= 5 ? "Once active, scaling up gives" : `${rampWhen(last.day)} yields`} <strong className="text-foreground">{g(last.total)}</strong>, enough for {loafText(session.loaves)} ({g(target)} needed).
                       {last.total - target >= 0.05 ? <> {g(last.total - target)} left over.</> : null}
                     </p>
                   </>

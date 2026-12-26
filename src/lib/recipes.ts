@@ -10,7 +10,6 @@ import type {
 import { buildBatch } from "./calc";
 
 export const SOURDOUGH_OG_ID = "sourdough-og";
-export const EXAMPLE_COOKIES_ID = "example-cookies";
 
 const optA: Flour[] = [{ id: "bread", name: "Bread flour", grams: 375 }];
 const optB: Flour[] = [
@@ -49,24 +48,6 @@ export function sourdoughOg(): SourdoughRecipe {
       ...option,
       flours: cloneFlours(option.flours),
     })),
-    updatedAt: null,
-  };
-}
-
-export function exampleCookies(): GeneralRecipe {
-  return {
-    id: EXAMPLE_COOKIES_ID,
-    kind: "general",
-    name: "Butter cookies",
-    builtin: true,
-    baseYield: 12,
-    yieldLabel: "cookies",
-    ingredients: [
-      { id: "butter", name: "Butter", grams: 100, isFlour: false },
-      { id: "sugar", name: "Sugar", grams: 80, isFlour: false },
-      { id: "flour", name: "Flour", grams: 150, isFlour: true },
-      { id: "egg", name: "Egg", grams: 50, isFlour: false },
-    ],
     updatedAt: null,
   };
 }

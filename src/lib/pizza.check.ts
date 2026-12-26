@@ -61,7 +61,7 @@ test("calculator pizza preset uses yeast and preserves the transferred batch", (
 });
 
 test("existing calculator storage gains the pizza preset and keeps custom recipes", async () => {
-  const custom = { ...pizzaDough(), id: "custom-recipe", name: "Custom cookies", builtin: false };
+  const custom = { ...pizzaDough(), id: "custom-recipe", name: "Custom focaccia", builtin: false };
   const data = new Map<string, string>();
   data.set("bc-v1", JSON.stringify({ saved: [custom] }));
   const globals = globalThis as unknown as Record<string, unknown>;
@@ -80,7 +80,7 @@ test("existing calculator storage gains the pizza preset and keeps custom recipe
   baker.hydrate();
   await new Promise((resolve) => setTimeout(resolve, 450));
   assert.equal(getState().ready, true);
-  assert.deepEqual(generalLibrary(getState()).map((recipe) => recipe.id), [PIZZA_DOUGH_ID, "example-cookies", "custom-recipe"]);
+  assert.deepEqual(generalLibrary(getState()).map((recipe) => recipe.id), [PIZZA_DOUGH_ID, "custom-recipe"]);
   assert.equal(sourdoughLibrary(getState())[0].id, "sourdough-og");
   baker.loadPizza();
   baker.setGeneralPercent("water", "65");
@@ -89,7 +89,7 @@ test("existing calculator storage gains the pizza preset and keeps custom recipe
   assert.ok(getState().general.pending["pct:salt"]);
   baker.resetGeneral();
   assert.deepEqual(getState().general.ingredients, pizzaDough().ingredients);
-  assert.equal(getState().saved[0].name, "Custom cookies");
+  assert.equal(getState().saved[0].name, "Custom focaccia");
   baker.duplicateRecipe(PIZZA_DOUGH_ID);
   assert.equal(getState().saved.length, 2);
   assert.equal(getState().saved[0].builtin, false);

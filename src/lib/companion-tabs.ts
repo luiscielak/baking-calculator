@@ -6,7 +6,7 @@ export type CompanionTab = "starter" | "recipe" | "calculator";
 
 export const COMPANION_TABS: { id: CompanionTab; label: string }[] = [
   { id: "starter", label: "Starter Guide" },
-  { id: "recipe", label: "Recipe + Video" },
+  { id: "recipe", label: "Recipes" },
   { id: "calculator", label: "Calculator" },
 ];
 

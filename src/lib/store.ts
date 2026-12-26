@@ -6,12 +6,10 @@ import {
   createId,
   emptyGeneral,
   emptySourdough,
-  exampleCookies,
   sessionFromGeneral,
   sessionFromSourdough,
   sourdoughOg,
   SOURDOUGH_OG_ID,
-  EXAMPLE_COOKIES_ID,
 } from "./recipes";
 import {
   DEFAULT_SETTINGS,
@@ -56,7 +54,7 @@ function createInitial(): AppState {
     saved: [],
     corrupt: [],
     sourdough: sessionFromSourdough(sourdoughOg(), settings),
-    general: sessionFromGeneral(exampleCookies()),
+    general: pizzaSession(),
     toast: null,
   };
 }
@@ -267,7 +265,7 @@ function parseSessionGeneral(value: unknown): GeneralSession | null {
   if (!recipe) return null;
   const session = sessionFromGeneral({
     ...recipe,
-    builtin: value.builtin === true || value.recipeId === EXAMPLE_COOKIES_ID || value.recipeId === PIZZA_DOUGH_ID,
+    builtin: value.builtin === true || value.recipeId === PIZZA_DOUGH_ID,
   });
   const targetYield = num(value.targetYield);
   const targetWeight = num(value.targetWeight);
@@ -317,7 +315,7 @@ export function hydrate() {
         const sourdough = parseSessionSourdough(data.sourdough, next.settings);
         const general = parseSessionGeneral(data.general);
         if (sourdough) next.sourdough = sourdough;
-        if (general) next.general = general;
+        if (general && general.recipeId !== "example-cookies") next.general = general;
       }
     }
   } catch {
@@ -948,9 +946,6 @@ export const baker = {
     const limitingId = session.limitingId === id ? ingredients[0]?.id ?? "" : session.limitingId;
     patchGeneral({ ...session, ingredients, pending, limitingId });
   },
-  newGeneral() {
-    patchGeneral(emptyGeneral());
-  },
   loadPizza(batch?: PizzaBatch) {
     patchGeneral(pizzaSession(batch));
   },
@@ -976,10 +971,6 @@ export const baker = {
       patchGeneral(pizzaSession());
       return;
     }
-    if (id === EXAMPLE_COOKIES_ID) {
-      patchGeneral(sessionFromGeneral(exampleCookies()));
-      return;
-    }
     const saved = findSaved(id);
     if (saved && saved.kind === "general") patchGeneral(sessionFromGeneral(saved));
   },
@@ -987,10 +978,6 @@ export const baker = {
     const session = state.general;
     if (session.recipeId === PIZZA_DOUGH_ID) {
       patchGeneral(pizzaSession());
-      return;
-    }
-    if (session.recipeId === EXAMPLE_COOKIES_ID) {
-      patchGeneral(sessionFromGeneral(exampleCookies()));
       return;
     }
     const saved = findSaved(session.recipeId);
@@ -1054,9 +1041,7 @@ export const baker = {
     const source =
       id === SOURDOUGH_OG_ID
         ? builtinSourdough()
-        : id === EXAMPLE_COOKIES_ID
-          ? exampleCookies()
-          : id === PIZZA_DOUGH_ID
+        : id === PIZZA_DOUGH_ID
             ? pizzaDough()
             : findSaved(id);
     if (!source) return;
@@ -1077,7 +1062,7 @@ export const baker = {
     let sourdough = state.sourdough;
     let general = state.general;
     if (sourdough.recipeId === id) sourdough = sessionFromSourdough(builtinSourdough(), state.settings);
-    if (general.recipeId === id) general = sessionFromGeneral(exampleCookies());
+    if (general.recipeId === id) general = pizzaSession();
     commit({
       ...state,
       saved,
@@ -1185,5 +1170,5 @@ export function sourdoughLibrary(app: AppState): SourdoughRecipe[] {
 }
 
 export function generalLibrary(app: AppState): GeneralRecipe[] {
-  return [pizzaDough(), exampleCookies(), ...app.saved.filter((recipe): recipe is GeneralRecipe => recipe.kind === "general")];
+  return [pizzaDough(), ...app.saved.filter((recipe): recipe is GeneralRecipe => recipe.kind === "general")];
 }

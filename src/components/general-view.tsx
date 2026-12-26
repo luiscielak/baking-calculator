@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { isGeneralEmpty, viewGeneral } from "@/lib/calc";
+import { formatLoaves } from "@/lib/format";
+import { generalPortionCount, portionUnit, portionWeight } from "@/lib/portions";
 import { formatFactor, formatInputAmount, formatPct, formatWeight } from "@/lib/format";
 import { baker, generalLibrary, sourdoughLibrary } from "@/lib/store";
 import { PIZZA_DOUGH_ID, PIZZA_INGREDIENTS, pizzaNumber } from "@/lib/pizza";
@@ -12,7 +14,7 @@ import { cn } from "@/lib/utils";
 import type { GeneralSession, Settings } from "@/lib/types";
 import { useBaker } from "@/lib/use-baker";
 import { Button } from "@/components/ui/button";
-import { ChoiceGroup, Micro, TextTabs, UnderlineInput } from "@/components/controls";
+import { ChoiceGroup, Micro, UnderlineInput } from "@/components/controls";
 import { LoadingScreen } from "@/components/shell";
 import { RecipePicker } from "@/components/recipe-picker";
 import { SaveRecipeDialog } from "@/components/sourdough-view";
@@ -29,6 +31,10 @@ export function GeneralView({ embedded = false }: { embedded?: boolean }) {
   const library = generalLibrary(app);
   const pizza = isPizzaSession(session);
   const weight = (grams: number, id?: string) => pizza ? pizzaWeight(grams, app.settings, id) : formatWeight(grams, app.settings);
+  const unit = portionUnit(session.yieldLabel);
+  const portionCount = model.view ? generalPortionCount(session, model.view.factor, pizza) : 0;
+  const each = model.view ? portionWeight(model.view.total, portionCount) : null;
+  const portion = each === null ? "—" : `${weight(each)} / ${unit}`;
   const input = (grams: number, id?: string) => pizza && app.settings.unit === "g" ? String(Number(grams.toFixed(id === "yeast" ? 3 : 2))) : formatInputAmount(grams, app.settings);
   const sourdough = embedded ? sourdoughLibrary(app) : [];
   const flour = session.ingredients.filter((item) => item.isFlour).reduce((sum, item) => sum + item.grams, 0);
@@ -41,22 +47,6 @@ export function GeneralView({ embedded = false }: { embedded?: boolean }) {
   return (
     <>
       <div className="mx-auto max-w-[1200px] px-5 pt-2 pb-44 lg:px-8 lg:pb-10">
-        <div className="lg:hidden">
-          <TextTabs
-            label="Recipe mode"
-            value="general"
-            tabs={[
-              { id: "sourdough", label: "Sourdough" },
-              { id: "general", label: "General" },
-            ]}
-            onChange={(id) => {
-              if (id === "sourdough") {
-                if (embedded) selectCompanionTab("calculator");
-                else router.push("/#calculator");
-              }
-            }}
-          />
-        </div>
         <div className={cn("mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 [&>div]:min-w-0", pizza && "max-lg:gap-5")}>
 
           <div className={pizza ? "max-lg:contents" : undefined}>
@@ -301,8 +291,18 @@ export function GeneralView({ embedded = false }: { embedded?: boolean }) {
                     ))}
                     <tr className="border-t border-hairline font-semibold">
                       <td className="py-3">Total</td>
-                      <td className="num py-3 text-right">{weight(model.view.total)}</td>
-                      <td />
+                      <td colSpan={2} className="num py-3 pr-2 text-right text-lg">{weight(model.view.total)}</td>
+                    </tr>
+                    <tr className="bg-brand-soft font-semibold text-[var(--brand-soft-foreground)]">
+                      <td className="py-3 pl-2">
+                        Per {unit}
+                        {session.scaleMode !== "yield" ? (
+                          <span className="block text-xs font-normal">
+                            {formatLoaves(portionCount)} {session.yieldLabel.trim() || "portions"}
+                          </span>
+                        ) : null}
+                      </td>
+                      <td colSpan={2} className="num py-3 pr-2 text-right text-lg" data-testid="per-portion">{portion}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -328,7 +328,7 @@ export function GeneralView({ embedded = false }: { embedded?: boolean }) {
           </div>
         </div>
       </div>
-      <GeneralSummary pizza={pizza} model={model} settings={app.settings} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
+      <GeneralSummary portion={portion} pizza={pizza} model={model} settings={app.settings} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
       {saveOpen ? (
         <SaveRecipeDialog
           initial={`${session.name} copy`}
@@ -373,12 +373,14 @@ function pizzaWeight(grams: number, settings: Settings, id?: string) {
 }
 
 function GeneralSummary({
+  portion,
   pizza,
   model,
   settings,
   expanded,
   onToggle,
 }: {
+  portion: string;
   pizza: boolean;
   model: ReturnType<typeof readGeneral>;
   settings: Settings;
@@ -387,14 +389,19 @@ function GeneralSummary({
 }) {
   const view = model.view;
   return (
-    <div role="status" className="fixed inset-x-0 bottom-14 z-20 border-t border-hairline bg-background px-5 py-2 lg:hidden">
+    <div role="status" className="fixed inset-x-0 bottom-0 z-20 border-t border-hairline bg-background px-5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
       <button type="button" className="flex min-h-11 w-full items-center justify-between" aria-expanded={expanded} onClick={onToggle}>
         <span className="micro">Total weight · {view ? formatFactor(view.factor) : "—"}</span>
         {expanded ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
       </button>
-      <strong className="num text-[34px] leading-none font-[650] tracking-tight">
-        {view ? (pizza ? pizzaWeight(view.total, settings) : formatWeight(view.total, settings)) : "—"}
-      </strong>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <strong className="num text-[32px] leading-none font-[650] tracking-tight whitespace-nowrap">
+          {view ? (pizza ? pizzaWeight(view.total, settings) : formatWeight(view.total, settings)) : "—"}
+        </strong>
+        <span className="num rounded-xl bg-brand-soft px-3 py-1.5 text-lg leading-tight font-semibold text-[var(--brand-soft-foreground)]" data-testid="sticky-per-portion">
+          {portion}
+        </span>
+      </div>
       {expanded && view ? (
         <ul className="mt-2 text-sm">
           {view.lines.map((line) => (

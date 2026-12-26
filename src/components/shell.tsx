@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Check, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ChoiceGroup, SwitchControl, TextTabs } from "@/components/controls";
+import { ChoiceGroup, SwitchControl } from "@/components/controls";
 import { Overlay } from "@/components/overlay";
 import { CompanionTabs } from "@/components/companion/tabs";
-import { notifyTabChange, selectCompanionTab, useCompanionHash, useCompanionTab } from "@/lib/companion-tabs";
+import { notifyTabChange, selectCompanionTab } from "@/lib/companion-tabs";
 import { baker } from "@/lib/store";
 import { useBaker } from "@/lib/use-baker";
 import { cn } from "@/lib/utils";
@@ -29,10 +29,7 @@ function Logo({ className }: { className?: string }) {
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const app = useBaker();
-  const companionTab = useCompanionTab();
-  const companionHash = useCompanionHash();
 
   useEffect(() => {
     notifyTabChange();
@@ -58,15 +55,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, [app.toast, toastPaused]);
 
-  const mode = pathname.startsWith("/general")
-    ? "general"
-    : pathname === "/" && companionHash === "pizza-calculator"
-      ? "general"
-      : pathname === "/" || pathname === "/edit"
-      ? "sourdough"
-      : "";
   const hideMobileHeader = pathname === "/edit" || pathname === "/recipes";
-  const showBottomNav = pathname !== "/edit";
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -103,33 +92,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Logo />
             <span>Sourdough OG</span>
           </Link>
-          <div className={cn("hidden lg:block", pathname === "/" && companionTab !== "calculator" && "lg:hidden")}>
-            <TextTabs
-              label="Recipe mode"
-              value={mode}
-              tabs={[
-                { id: "sourdough", label: "Sourdough" },
-                { id: "general", label: "General" },
-              ]}
-              onChange={(id) => {
-                if (id === "general") router.push("/general");
-                else if (pathname === "/") selectCompanionTab("calculator");
-                else router.push("/#calculator");
-              }}
-            />
-          </div>
           <div className="ml-auto flex items-center gap-2">
-            {pathname === "/" && companionTab !== "calculator" ? (
-              <Button variant="ghost" className="hidden lg:inline-flex" render={<Link href="/general" />}>
-                General recipes
-              </Button>
-            ) : null}
             <Button
               variant={pathname === "/recipes" ? "secondary" : "outline"}
-              className="hidden lg:inline-flex"
-              render={<Link href="/recipes" aria-current={pathname === "/recipes" ? "page" : undefined} />}
+              className="inline-flex whitespace-nowrap"
+              render={<Link href="/recipes" aria-label="Saved recipes" aria-current={pathname === "/recipes" ? "page" : undefined} />}
             >
-              Recipes
+              <span className="lg:hidden">Saved</span><span className="hidden lg:inline">Saved recipes</span>
             </Button>
             <button
               type="button"
@@ -144,21 +113,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         {pathname === "/" ? <CompanionTabs /> : null}
       </header>
       <div id="main">{children}</div>
-      {showBottomNav ? (
-        <nav
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
-          aria-label="Primary"
-        >
-          <div className="grid h-14 grid-cols-3">
-            <NavItem href="/recipes" current={pathname === "/recipes"} label="Recipes" />
-            <NavItem href="/#calculator" current={(pathname === "/" && companionTab === "calculator") || pathname === "/edit"} label="Calculator" />
-            <NavItem href="/general" current={pathname.startsWith("/general")} label="General" />
-          </div>
-        </nav>
-      ) : null}
       {app.toast ? (
         <div
-          className="fixed bottom-20 left-1/2 z-40 flex w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-full border border-hairline bg-card px-4 py-3 text-sm shadow-[var(--shadow-md)] lg:bottom-6"
+          className="fixed bottom-36 left-1/2 z-40 flex w-[min(420px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-full border border-hairline bg-card px-4 py-3 text-sm shadow-[var(--shadow-md)] lg:bottom-6"
           role="status"
           onMouseEnter={() => setToastPaused(true)}
           onMouseLeave={() => setToastPaused(false)}
@@ -178,33 +135,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
       ) : null}
       {settingsOpen ? <SettingsDialog onClose={() => setSettingsOpen(false)} /> : null}
     </div>
-  );
-}
-
-function NavItem({ href, current, label }: { href: string; current: boolean; label: string }) {
-  const pathname = usePathname();
-  return (
-    <Link
-      href={href}
-      onClick={(event) => {
-        if (
-          pathname === "/" &&
-          href === "/#calculator" &&
-          !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
-        ) {
-          event.preventDefault();
-          selectCompanionTab("calculator");
-        }
-      }}
-      aria-current={current ? "page" : undefined}
-      className={cn(
-        "flex flex-col items-center justify-center gap-1 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--ring)]",
-        current ? "font-semibold text-foreground" : "text-secondary-text",
-      )}
-    >
-      {label}
-      <span className={cn("size-1 rounded-full", current ? "bg-[var(--brand)]" : "bg-transparent")} />
-    </Link>
   );
 }
 

@@ -20,15 +20,9 @@ export function overnightFeed(target: number): OvernightFeed | null {
   return { target, starter, flour, water, total, reserve: total - target };
 }
 
-/**
- * When each no-discard 1:1:1 step happens. A dehydrated starter takes about a
- * week, so the first three feeds are paced over two days each.
- */
+/** A dehydrated starter takes about a week: water only on Day 1, then flour. */
 export function rampWhen(step: number): string {
-  if (step === 1) return "Days 1–2";
-  if (step === 2) return "Days 3–4";
-  if (step === 3) return "Days 5–6";
-  return "Day 7+";
+  return ["Day 1", "Day 2", "Days 3–4", "Days 5–6"][step - 1] ?? "Day 7+";
 }
 
 /** The starter guide's cheat sheet rounds one loaf up to 129 g. */
@@ -45,7 +39,9 @@ export type RampDay = {
 };
 
 export function rampDay(day: number): RampDay {
-  const starter = 5 * Math.pow(3, day - 1);
+  if (day === 1) return { day, starter: 5, water: 5, flour: 0, total: 10 };
+  if (day === 2) return { day, starter: 10, water: 0, flour: 5, total: 15 };
+  const starter = 15 * Math.pow(3, day - 3);
   return { day, starter, water: starter, flour: starter, total: starter * 3 };
 }
 
@@ -58,6 +54,85 @@ export function dehydratedRamp(target: number): RampDay[] | null {
     if (entry.total + 1e-9 >= target) return days;
   }
   return null;
+}
+
+export type RampStep = {
+  step: number;
+  when: string;
+  badge: string;
+  title: string;
+  note: string;
+  feed: RampDay;
+  ripening: boolean;
+  formula: string;
+};
+
+const RAMP_TEXT = [
+  {
+    badge: "1",
+    title: "Rehydrate",
+    note: "Stir to dissolve the flakes, cover loosely, and rest 12–24 hrs. Don't expect bubbles yet — it's just waking up.",
+  },
+  {
+    badge: "2",
+    title: "First flour feed",
+    note: "Stir in the rye flour and rest 24 hrs. Still quiet at first, maybe a light tangy smell.",
+  },
+  {
+    badge: "3–4",
+    title: "Build volume",
+    note: "Feed 1:1:1 once a day. Expect small bubbles to start appearing.",
+  },
+  {
+    badge: "5–6",
+    title: "Reach 1-loaf size",
+    note: "Enough volume for 1 loaf. You should see real bubbling and early rise, though it may still be slow.",
+  },
+  {
+    badge: "7+",
+    title: "Ripen until strong",
+    note: "Wait until it reliably doubles in 4–6 hrs with a domed, bubbly top before baking. Once active, bake 1 loaf — or feed 135 g + 135 g + 135 g = 405 g for 3 loaves.",
+  },
+];
+
+/** Shared by the Starter Guide and the Calculator's dehydrated ramp. */
+export function rampStep(step: number): RampStep {
+  const feed = rampDay(step);
+  const text = RAMP_TEXT[step - 1];
+  const ripening = step === 5;
+  const starterName = step === 1 ? "dehydrated starter" : step === 2 ? "rehydrated starter" : "starter";
+  const parts = [`${g(feed.starter)} ${starterName}`];
+  if (feed.water > 0) parts.push(`${g(feed.water)} water`);
+  if (feed.flour > 0) parts.push(`${g(feed.flour)} rye flour`);
+  return {
+    step,
+    when: rampWhen(step),
+    badge: text?.badge ?? "7+",
+    title: text?.title ?? "Scale up once active",
+    note: text?.note ?? "Only scale up once the starter reliably doubles in 4–6 hrs with a domed, bubbly top.",
+    feed,
+    ripening,
+    formula: ripening ? "Split into 2–3 smaller jars and keep feeding 1:1:1 daily" : parts.join(" + "),
+  };
+}
+
+export const STARTER_RAMP: RampStep[] = RAMP_TEXT.map((_, index) => rampStep(index + 1));
+
+/** Always show the full five-step week, plus any larger feeds the batch needs. */
+export function calculatorRamp(target: number): RampStep[] | null {
+  const ramp = dehydratedRamp(target);
+  if (!ramp) return null;
+  const extra = ramp.filter((day) => day.day >= 5).map((feed): RampStep => ({
+    step: feed.day + 1,
+    when: "Day 7+",
+    badge: "7+",
+    title: "Scale up once active",
+    note: "Only scale up once the starter reliably doubles in 4–6 hrs with a domed, bubbly top.",
+    feed,
+    ripening: false,
+    formula: `${g(feed.starter)} starter + ${g(feed.water)} water + ${g(feed.flour)} rye flour`,
+  }));
+  return [...STARTER_RAMP, ...extra];
 }
 
 export function g(value: number): string {
