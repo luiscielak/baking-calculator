@@ -212,7 +212,7 @@ export function SwitchControl({
       aria-describedby={describedBy}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "relative inline-flex h-11 w-14 items-center rounded-full px-1",
+        "relative inline-flex h-11 w-14 shrink-0 items-center rounded-full px-1",
         checked ? "justify-end" : "justify-start",
       )}
     >
