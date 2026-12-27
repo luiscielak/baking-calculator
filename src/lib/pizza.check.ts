@@ -94,3 +94,31 @@ test("existing calculator storage gains the pizza preset and keeps custom recipe
   assert.equal(getState().saved.length, 2);
   assert.equal(getState().saved[0].builtin, false);
 });
+
+test("pizza calculator ball sizes preserve edits and scale with the ball count", async () => {
+  const { baker, getState } = await import("./store");
+  baker.loadPizza();
+  baker.setPizzaSize(280);
+  assert.equal(getState().general.ballSize, 280);
+  assert.equal(getState().general.scaleMode, "yield");
+  baker.stepGeneralPortions(1);
+  assert.equal(getState().general.targetYield, 5);
+  assert.equal(getState().general.ballSize, 280);
+  baker.setGeneralPercent("water", "65");
+  baker.setPizzaSize(480);
+  assert.equal(getState().general.ballSize, undefined);
+  assert.equal(getState().general.targetYield, 5);
+  assert.equal(getState().general.ingredients.find((item) => item.id === "water")?.grams, 739.05);
+  baker.resetGeneralIngredients();
+  assert.deepEqual(getState().general.ingredients, pizzaDough().ingredients);
+  assert.equal(getState().general.targetYield, 5);
+
+  baker.setTargetWeight("2000");
+  baker.setGeneralPortions("10");
+  assert.equal(getState().general.scaleMode, "weight");
+  assert.ok(Math.abs(getState().general.targetWeight - 4000) < 1e-8);
+  baker.loadPizza({ balls: 3, ballWeight: 380 });
+  assert.equal(getState().general.ballSize, 380);
+  assert.equal(getState().general.targetYield, 3);
+  baker.resetGeneral();
+});

@@ -96,6 +96,8 @@ export type GeneralSession = {
   yieldLabel: string;
   ingredients: GeneralIngredient[];
   scaleMode: GeneralScaleMode;
+  /** Nominal pizza ball size; 480 g is the base recipe. */
+  ballSize?: number;
   targetYield: number;
   targetWeight: number;
   limitingId: string;

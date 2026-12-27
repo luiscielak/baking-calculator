@@ -101,3 +101,19 @@ export function pizzaNumber(value: number, digits = 1): string {
 export function pizzaGrams(value: number, id?: string): string {
   return `${pizzaNumber(value, id === "yeast" ? 2 : 1)} g`;
 }
+
+export function isPizzaRecipeSession(session: GeneralSession): boolean {
+  return session.recipeId === PIZZA_DOUGH_ID ||
+    (session.yieldLabel === "dough balls" && PIZZA_INGREDIENTS.every((base) => session.ingredients.some((item) => item.id === base.id)));
+}
+
+/** Nominal size of a selected pizza preset, including batches transferred from Recipes. */
+export function selectedPizzaSize(session: GeneralSession): number | null {
+  if (session.scaleMode === "yield") return session.ballSize ?? DEFAULT_PIZZA_BATCH.ballWeight;
+  if (session.scaleMode === "weight" && session.targetYield > 0) {
+    const nominal = session.targetWeight / session.targetYield / (PIZZA_BASE_TOTAL / DEFAULT_PIZZA_BATCH.balls) * DEFAULT_PIZZA_BATCH.ballWeight;
+    const match = PIZZA_SIZES.find((item) => Math.abs(item.weight - nominal) < 0.01);
+    return match ? match.weight : null;
+  }
+  return null;
+}

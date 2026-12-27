@@ -369,6 +369,7 @@ export type GeneralNumbers = {
   ingredients: GeneralIngredient[];
   baseYield: number;
   mode: "yield" | "weight" | "limiting";
+  ballSize?: number;
   targetYield: number;
   targetWeight: number;
   limitingId: string;
@@ -409,7 +410,7 @@ export function viewGeneral(input: GeneralNumbers): GeneralView | Fail {
 
   if (input.mode === "yield") {
     if (input.targetYield <= 0) return { ok: false, error: "Yield must be above 0." };
-    factor = input.targetYield / input.baseYield;
+    factor = (input.targetYield / input.baseYield) * ((input.ballSize ?? 480) / 480);
   } else if (input.mode === "weight") {
     if (input.targetWeight <= 0) return { ok: false, error: "Target weight must be above 0." };
     if (!(baseTotal > EPS)) return { ok: false, error: "Add at least one ingredient above 0 g." };
