@@ -1,6 +1,7 @@
-import { buildBatch, floursFromShare, floursMatch, viewSourdough } from "./calc";
-import { PIZZA_DOUGH_ID, pizzaDough, pizzaSession, type PizzaBatch } from "./pizza";
+import { buildBatch, floursFromShare, floursMatch, viewGeneral, viewSourdough } from "./calc";
+import { DEFAULT_PIZZA_BATCH, PIZZA_DOUGH_ID, isPizzaRecipeSession, pizzaDough, pizzaSession, type PizzaBatch } from "./pizza";
 import { amountsDiffer, displayNumberToGrams, parseDecimal } from "./format";
+import { generalPortionCount } from "./portions";
 import {
   cloneFlours,
   createId,
@@ -274,6 +275,8 @@ function parseSessionGeneral(value: unknown): GeneralSession | null {
   if (targetWeight !== null) session.targetWeight = targetWeight;
   if (limitingAmount !== null) session.limitingAmount = limitingAmount;
   if (typeof value.limitingId === "string") session.limitingId = value.limitingId;
+  const ballSize = num(value.ballSize);
+  if (ballSize !== null && ballSize > 0) session.ballSize = ballSize;
   if (value.scaleMode === "yield" || value.scaleMode === "weight" || value.scaleMode === "limiting") {
     session.scaleMode = value.scaleMode;
   }
@@ -846,6 +849,7 @@ export const baker = {
       ...session,
       targetWeight: grams,
       scaleMode: "weight",
+      ballSize: undefined,
       pending: withPending(session.pending, "targetWeight", null),
     });
   },
@@ -874,11 +878,12 @@ export const baker = {
       ...session,
       limitingAmount: grams,
       scaleMode: "limiting",
+      ballSize: undefined,
       pending: withPending(session.pending, "limitingAmount", null),
     });
   },
   setScaleMode(scaleMode: GeneralSession["scaleMode"]) {
-    patchGeneral({ ...state.general, scaleMode });
+    patchGeneral({ ...state.general, scaleMode, ballSize: undefined });
   },
   setLimitingId(limitingId: string) {
     const ingredient = state.general.ingredients.find((item) => item.id === limitingId);
@@ -886,6 +891,7 @@ export const baker = {
       ...state.general,
       limitingId,
       scaleMode: "limiting",
+      ballSize: undefined,
       limitingAmount: ingredient?.grams ?? state.general.limitingAmount,
       pending: withPending(state.general.pending, "limitingAmount", null),
     });
@@ -947,7 +953,105 @@ export const baker = {
     patchGeneral({ ...session, ingredients, pending, limitingId });
   },
   loadPizza(batch?: PizzaBatch) {
-    patchGeneral(pizzaSession(batch));
+    const session = pizzaSession(batch);
+    if (batch && batch.ballWeight !== DEFAULT_PIZZA_BATCH.ballWeight) {
+      patchGeneral({ ...session, scaleMode: "yield", ballSize: batch.ballWeight });
+    } else {
+      patchGeneral(session);
+    }
+  },
+  setPizzaSize(size: number) {
+    if (!Number.isFinite(size) || size <= 0) return;
+    const session = state.general;
+    const count = currentGeneralCount(session);
+    const pending = clearScalePending(session.pending);
+    patchGeneral({
+      ...session,
+      scaleMode: "yield",
+      targetYield: count,
+      ballSize: size === DEFAULT_PIZZA_BATCH.ballWeight ? undefined : size,
+      pending,
+    });
+  },
+  setGeneralPortions(text: string) {
+    const session = state.general;
+    const parsed = parseDecimal(text);
+    if (!parsed.ok || parsed.value <= 0) {
+      patchGeneral({
+        ...session,
+        pending: withPending(session.pending, "targetYield", {
+          text,
+          error: parsed.ok ? "Yield must be above 0." : parsed.error,
+        }),
+      });
+      return;
+    }
+    const count = currentGeneralCount(session);
+    const pending = clearScalePending(session.pending);
+    const pizza = isPizzaRecipeSession(session);
+    if (pizza && session.scaleMode !== "yield") {
+      const current = calculateGeneral(session);
+      if (current.ok && count > 0) {
+        patchGeneral({
+          ...session,
+          scaleMode: "weight",
+          targetYield: parsed.value,
+          targetWeight: current.total / count * parsed.value,
+          ballSize: undefined,
+          pending,
+        });
+        return;
+      }
+    }
+    patchGeneral({
+      ...session,
+      scaleMode: "yield",
+      targetYield: parsed.value,
+      ballSize: session.scaleMode === "yield" ? session.ballSize : undefined,
+      pending,
+    });
+  },
+  stepGeneralPortions(delta: number) {
+    const session = state.general;
+    const count = currentGeneralCount(session);
+    let next: number;
+    if (delta > 0) next = Math.floor(count + 1e-8) + 1;
+    else next = Math.ceil(count - 1e-8) - 1;
+    if (next <= 0) return;
+    baker.setGeneralPortions(String(next));
+  },
+  startLimitingScale() {
+    const session = state.general;
+    const ingredient = session.ingredients.find((item) => item.id === session.limitingId) ?? session.ingredients[0];
+    if (!ingredient) return;
+    const current = calculateGeneral(session);
+    patchGeneral({
+      ...session,
+      scaleMode: "limiting",
+      ballSize: undefined,
+      limitingId: ingredient.id,
+      limitingAmount: ingredient.grams * (current.ok ? current.factor : 1),
+      pending: clearScalePending(session.pending),
+    });
+  },
+  resetGeneralIngredients() {
+    const session = state.general;
+    const original = session.recipeId === PIZZA_DOUGH_ID ? pizzaDough() : findSaved(session.recipeId);
+    if (!original || original.kind !== "general") {
+      baker.resetGeneral();
+      return;
+    }
+    const pending = { ...session.pending };
+    for (const key of Object.keys(pending)) {
+      if (key.startsWith("ing:") || key.startsWith("pct:")) delete pending[key];
+    }
+    const ingredients = original.ingredients.map((item) => ({ ...item }));
+    patchGeneral({
+      ...session,
+      ingredients,
+      pending,
+      limitingId: ingredients.some((item) => item.id === session.limitingId) ? session.limitingId : ingredients[0]?.id ?? "",
+    });
   },
   setGeneralPercent(id: string, text: string) {
     const session = state.general;
@@ -1102,6 +1206,34 @@ export const baker = {
     editCommitted = false;
   },
 };
+
+function clearScalePending(pending: Record<string, PendingField>) {
+  const next = { ...pending };
+  delete next.targetYield;
+  delete next.targetWeight;
+  delete next.limitingAmount;
+  return next;
+}
+
+function calculateGeneral(session: GeneralSession) {
+  return viewGeneral({
+    ingredients: session.ingredients,
+    baseYield: session.baseYield,
+    mode: session.scaleMode,
+    targetYield: session.targetYield,
+    targetWeight: session.targetWeight,
+    limitingId: session.limitingId,
+    limitingAmount: session.limitingAmount,
+    ballSize: session.ballSize,
+  });
+}
+
+function currentGeneralCount(session: GeneralSession) {
+  const pizza = isPizzaRecipeSession(session);
+  const current = calculateGeneral(session);
+  if (current.ok) return generalPortionCount(session, current.factor, pizza);
+  return session.targetYield > 0 ? session.targetYield : session.baseYield;
+}
 
 let editBaseline: SourdoughSession | null = null;
 let editCommitted = false;
