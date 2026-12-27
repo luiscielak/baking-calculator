@@ -167,7 +167,7 @@ export function RecommendedFlours({ compact = false }: { compact?: boolean }) {
           <h2 className="font-semibold">Recommended flours <span className="font-normal text-secondary-text">(optional)</span></h2>
         </div>
       </div>
-      <dl className={cn("mt-3 text-[15px]", compact ? "space-y-1.5" : "space-y-2")}>
+      <dl className={cn("mt-3 text-sm", compact ? "space-y-1.5" : "space-y-2")}>
         <div className="flex flex-wrap justify-between gap-x-3">
           <dt className="text-secondary-text">Baking</dt>
           <dd className="font-medium">King Arthur Bread Flour</dd>
@@ -203,7 +203,7 @@ export function FeedResult({ feed, testId }: { feed: OvernightFeed; testId?: str
         <span>Total overnight build</span>
         <strong className="num text-xl">{g(feed.total)}</strong>
       </div>
-      <p className="pt-3 text-[15px] leading-relaxed text-secondary-text">
+      <p className="pt-3 text-sm leading-relaxed text-secondary-text">
         Use <strong className="text-foreground">{g(feed.target)}</strong> for the dough and leave{" "}
         <strong className="text-foreground">{g(feed.reserve)}</strong> in the jar for next time.
       </p>
@@ -217,7 +217,7 @@ export function RampTable({ steps, highlightDay }: { steps: RampStep[]; highligh
       <caption className="sr-only">No-discard starter ramp over about a week, in grams. Day 1 uses water only.</caption>
       <thead>
         <tr className="border-b border-hairline text-xs text-secondary-text">
-          <th scope="col" className="w-[22%] py-2 pr-1 font-medium">When</th>
+          <th scope="col" className="w-[32%] py-2 pr-1 font-medium sm:w-[22%]">When</th>
           <th scope="col" className="px-1 py-2 text-right font-medium">Starter</th>
           <th scope="col" className="px-1 py-2 text-right font-medium">Water</th>
           <th scope="col" className="px-1 py-2 text-right font-medium">Rye flour</th>
@@ -230,7 +230,7 @@ export function RampTable({ steps, highlightDay }: { steps: RampStep[]; highligh
           <tbody key={item.step} data-ramp-step={item.step} className={cn("border-b border-hairline last:border-b-0", highlighted && "bg-brand-soft")}>
             {item.ripening ? (
               <tr>
-                <th scope="row" className="pt-3 pr-1 align-top font-medium">{item.when}</th>
+                <th scope="row" className="pt-3 pr-1 align-top font-medium whitespace-nowrap">{item.when}</th>
                 <td colSpan={4} className="pt-3 pl-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <span className="font-semibold">{item.title}</span>
@@ -240,7 +240,7 @@ export function RampTable({ steps, highlightDay }: { steps: RampStep[]; highligh
               </tr>
             ) : (
               <tr>
-                <th scope="row" className="pt-3 pr-1 align-top font-medium">{item.when}</th>
+                <th scope="row" className="pt-3 pr-1 align-top font-medium whitespace-nowrap">{item.when}</th>
                 <td className="num px-1 pt-3 text-right align-top break-words">{number(item.feed.starter)}</td>
                 <td className="num px-1 pt-3 text-right align-top break-words">{number(item.feed.water)}</td>
                 <td className="num px-1 pt-3 text-right align-top break-words">{number(item.feed.flour)}</td>

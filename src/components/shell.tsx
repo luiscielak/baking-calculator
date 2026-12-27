@@ -211,7 +211,7 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
         Units and rounding apply to dough ingredients. Starter feeds are always shown in whole grams.
       </p>
       <div className="flex items-center justify-between gap-4 border-t border-hairline pt-4">
-        <div>
+        <div className="min-w-0">
           <p className="font-medium">Include starter by default</p>
           <p id="include-starter-description" className="mt-1 text-sm leading-relaxed text-secondary-text">
             {settings.includeStarterDefault
